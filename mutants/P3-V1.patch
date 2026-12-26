@@ -1,0 +1,13 @@
+diff --git a/include/bank.h b/include/bank.h
+index 199106c..d901717 100644
+--- a/include/bank.h
++++ b/include/bank.h
+@@ -25,7 +25,7 @@ typedef int64_t Kurus;
+ #define BALANCE_MIN_KURUS    ((Kurus)0)
+ #define BALANCE_MAX_KURUS    ((Kurus)9999999)
+ 
+-#define FEE_SP_KURUS         ((Kurus)5)
++#define FEE_SP_KURUS         ((Kurus)6)
+ #define FEE_NP_KURUS         ((Kurus)10)
+ 
+ #define LIMIT_WITHDRAWAL_KURUS  ((Kurus)50000)

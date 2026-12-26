@@ -1,0 +1,13 @@
+diff --git a/src/transactions.c b/src/transactions.c
+index 8202fb1..d1671b3 100644
+--- a/src/transactions.c
++++ b/src/transactions.c
+@@ -38,7 +38,7 @@ BankError calculate_new_balance(Kurus balance, Kurus change, Kurus fee,
+     if (error != BANK_OK) {
+         return error;
+     }
+-    if (change < BALANCE_MIN_KURUS - balance + fee) {
++    if (change <= BALANCE_MIN_KURUS - balance + fee) {
+         return ERR_INSUFFICIENT_FUNDS;
+     }
+     if (change > BALANCE_MAX_KURUS - balance + fee) {
