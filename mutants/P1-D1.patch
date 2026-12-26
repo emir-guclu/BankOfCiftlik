@@ -1,0 +1,13 @@
+diff --git a/src/validation.c b/src/validation.c
+index 1021f95..424f37d 100644
+--- a/src/validation.c
++++ b/src/validation.c
+@@ -10,7 +10,7 @@ bool is_valid_account_id(const char *text)
+         return false;
+     }
+     len = strlen(text);
+-    if (len != ACCOUNT_ID_LEN) {
++    if (len < ACCOUNT_ID_LEN) {
+         return false;
+     }
+     for (int i = 0; i < ACCOUNT_ID_LEN; i++) {

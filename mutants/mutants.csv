@@ -1,7 +1,7 @@
 id,author,type,change,equivalent_because
-P1-V1,Person 1,value,,
-P1-D1,Person 1,decision,,
-P1-S1,Person 1,statement,,
+P1-V1,Person 1,value,Maximum owner name length is 21 characters instead of 20,
+P1-D1,Person 1,decision,Account IDs longer than 5 digits are accepted,
+P1-S1,Person 1,statement,Deposit fee is not subtracted from the new balance,
 P2-V1,Person 2,value,A new account's transaction count is 0 instead of 1,
 P2-D1,Person 2,decision,Withdrawing exactly the session limit in one request is rejected,
 P2-S1,Person 2,statement,A withdrawal is never added to the session limit total,
