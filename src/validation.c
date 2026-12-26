@@ -88,6 +88,78 @@ bool is_valid_owner_name(const char *text)
     return characters >= OWNER_NAME_MIN_LEN && has_visible;
 }
 
+bool parse_amount(const char *text, bool allow_zero, Kurus *out_kurus, bool *out_overflow)
+{
+    const char *p;
+    Kurus lira = 0;
+    Kurus kurus = 0;
+    Kurus total = 0;
+    int frac_digits = 0;
+    bool overflow = false;
+
+    if (out_overflow != NULL) {
+        *out_overflow = false;
+    }
+    if (text == NULL || text[0] < '0' || text[0] > '9') {
+        return false;
+    }
+
+    p = text;
+    while (*p >= '0' && *p <= '9') {
+        int digit = *p - '0';
+        if (!overflow) {
+            if (lira > (INT64_MAX - digit) / 10) {
+                overflow = true;
+            } else {
+                lira = lira * 10 + digit;
+            }
+        }
+        p++;
+    }
+
+    if (*p == '.') {
+        p++;
+        while (*p >= '0' && *p <= '9') {
+            frac_digits++;
+            if (frac_digits > 2) {
+                return false;
+            }
+            kurus = kurus * 10 + (*p - '0');
+            p++;
+        }
+        if (frac_digits == 0) {
+            return false;
+        }
+        if (frac_digits == 1) {
+            kurus *= 10;
+        }
+    }
+
+    if (*p != '\0') {
+        return false;
+    }
+
+    if (!overflow) {
+        if (lira > (INT64_MAX - kurus) / 100) {
+            overflow = true;
+        } else {
+            total = lira * 100 + kurus;
+        }
+    }
+
+    if (!allow_zero && !overflow && total == 0) {
+        return false;
+    }
+
+    if (out_overflow != NULL) {
+        *out_overflow = overflow;
+    }
+    if (!overflow && out_kurus != NULL) {
+        *out_kurus = total;
+    }
+    return true;
+}
+
 bool parse_company_code(const char *text, CompanyCode *out_company)
 {
     CompanyCode code;
