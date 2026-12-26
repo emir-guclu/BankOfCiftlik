@@ -32,7 +32,7 @@ Requires a C11-capable `gcc` compiler (tested with MSYS2 `gcc` 15.2.0 on Windows
 
 ```powershell
 New-Item -ItemType Directory -Force -Path build | Out-Null
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/session.c src/file_io.c -o build/bank.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude (Get-ChildItem src/*.c).FullName -o build/bank.exe
 ```
 
 ### Linux / macOS
