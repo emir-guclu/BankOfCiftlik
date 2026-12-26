@@ -16,14 +16,14 @@ static void test_withdrawal_exact_limit_accepted(void)
 {
     Session session = new_session(MODE_STANDARD);
 
-    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 50000), BANK_OK);
+    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 75000), BANK_OK);
 }
 
 static void test_withdrawal_one_kurus_over_rejected(void)
 {
     Session session = new_session(MODE_STANDARD);
 
-    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 50001), ERR_WITHDRAWAL_LIMIT);
+    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 75001), ERR_WITHDRAWAL_LIMIT);
 }
 
 static void test_withdrawal_cumulative(void)
@@ -32,8 +32,8 @@ static void test_withdrawal_cumulative(void)
 
     CHECK_EQ_INT(session_check_withdrawal_limit(&session, 20000), BANK_OK);
     session_add_withdrawal(&session, 20000);
-    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 30001), ERR_WITHDRAWAL_LIMIT);
-    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 30000), BANK_OK);
+    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 55001), ERR_WITHDRAWAL_LIMIT);
+    CHECK_EQ_INT(session_check_withdrawal_limit(&session, 55000), BANK_OK);
 }
 
 static void test_withdrawal_admin_exempt(void)

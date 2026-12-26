@@ -78,7 +78,7 @@ static const char *error_text(BankError error)
     ERROR_CASE(ERR_NEW_ACCOUNT_LOCKED, "Account was created in this session and is locked until the next session.");
     ERROR_CASE(ERR_DELETED_ID_REUSED, "Account number was deleted in this session and cannot be reused.");
     ERROR_CASE(ERR_ALREADY_NP, "Account is already on plan NP.");
-    ERROR_CASE(ERR_WITHDRAWAL_LIMIT, "Session withdrawal limit of 500.00 TL would be exceeded.");
+    ERROR_CASE(ERR_WITHDRAWAL_LIMIT, "Session withdrawal limit of 750.00 TL would be exceeded.");
     ERROR_CASE(ERR_TRANSFER_LIMIT, "Session transfer limit of 1000.00 TL would be exceeded.");
     ERROR_CASE(ERR_PAYBILL_LIMIT, "Session bill payment limit of 2000.00 TL for this company would be exceeded.");
     ERROR_CASE(ERR_INSUFFICIENT_FUNDS, "Insufficient balance after amount and fee.");

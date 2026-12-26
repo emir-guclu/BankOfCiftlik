@@ -214,7 +214,7 @@ Constants in `bank.h`, all consistent with GR-03 to GR-05:
 |---|---|---|
 | `BALANCE_MIN_KURUS` / `BALANCE_MAX_KURUS` | 0 / 9999999 | 0.00 / 99,999.99 |
 | `FEE_SP_KURUS` / `FEE_NP_KURUS` | 5 / 10 | 0.05 / 0.10 |
-| `LIMIT_WITHDRAWAL_KURUS` | 50000 | 500.00 |
+| `LIMIT_WITHDRAWAL_KURUS` | 75000 | 750.00 |
 | `LIMIT_TRANSFER_KURUS` | 100000 | 1,000.00 |
 | `LIMIT_PAYBILL_KURUS` (per company) | 200000 | 2,000.00 |
 
@@ -350,7 +350,7 @@ symbolic name is printed. Ranks 1 to 5 are those of `error-priority.md`.
 | 304 | `ERR_NEW_ACCOUNT_LOCKED` | 3 [C] | `ERROR [ERR_NEW_ACCOUNT_LOCKED]: Account was created in this session and is locked until the next session.` | FR-06 |
 | 305 | `ERR_DELETED_ID_REUSED` | 3 [C] | `ERROR [ERR_DELETED_ID_REUSED]: Account number was deleted in this session and cannot be reused.` | FR-07 |
 | 306 | `ERR_ALREADY_NP` | 3 [C] | `ERROR [ERR_ALREADY_NP]: Account is already on plan NP.` | FR-09 |
-| 400 | `ERR_WITHDRAWAL_LIMIT` | 4 | `ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of 500.00 TL would be exceeded.` | GR-04 |
+| 400 | `ERR_WITHDRAWAL_LIMIT` | 4 | `ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of 750.00 TL would be exceeded.` | GR-04 |
 | 401 | `ERR_TRANSFER_LIMIT` | 4 | `ERROR [ERR_TRANSFER_LIMIT]: Session transfer limit of 1000.00 TL would be exceeded.` | GR-04 |
 | 402 | `ERR_PAYBILL_LIMIT` | 4 | `ERROR [ERR_PAYBILL_LIMIT]: Session bill payment limit of 2000.00 TL for this company would be exceeded.` | GR-04 |
 | 500 | `ERR_INSUFFICIENT_FUNDS` | 5 | `ERROR [ERR_INSUFFICIENT_FUNDS]: Insufficient balance after amount and fee.` | GR-03, GR-05 |
@@ -431,8 +431,8 @@ Enter command:
 Enter account number:
 << 00001
 Enter amount:
-<< 300.01
-ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of 500.00 TL would be exceeded.
+<< 550.01
+ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of 750.00 TL would be exceeded.
 Enter command:
 << transfer
 Enter source account number:
@@ -540,8 +540,8 @@ Enter account number:
 Enter owner name:
 << Ahmet
 Enter amount:
-<< 500.01
-OK: Withdrew 500.01 TL from account 00001. Fee: 0.10 TL. Balance: 999.89 TL.
+<< 750.01
+OK: Withdrew 750.01 TL from account 00001. Fee: 0.10 TL. Balance: 749.89 TL.
 Enter command:
 << disable
 Enter account number:
@@ -558,7 +558,7 @@ Expected exit status: `0`. Expected `accounts.csv`:
 
 ```csv
 account_id,owner,status,balance,plan,transaction_count
-00001,Ahmet,A,999.89,NP,2
+00001,Ahmet,A,749.89,NP,2
 00002,Mehmet,D,300.00,NP,1
 00010,Zeynep Kaya,A,0.00,SP,1
 ```
@@ -570,7 +570,7 @@ command,account_id,target_id,owner,amount,company
 create,00010,,Zeynep Kaya,0.00,
 delete,00003,,,,
 changeplan,00001,,,,
-withdrawal,00001,,,500.01,
+withdrawal,00001,,,750.01,
 disable,00002,,,,
 ```
 
@@ -693,7 +693,7 @@ an independent test on F1.
 | EX-07a | 1 vs 2 | None | Command line `withdrawal 12X45 50.00` | No session; malformed command | `ERR_NO_SESSION` |
 | EX-07b | 1 vs 2 | Admin | `withdrawal`: `00001`, `Mehmet`, `abc` | Owner mismatch; malformed amount | `ERR_OWNER_MISMATCH` |
 | EX-07c | 2 vs 3 | Ahmet | `transfer`: `00001`, `00099`, `abc` | Malformed amount; target not found | `ERR_INVALID_AMOUNT` |
-| EX-07d | 3 vs 4 | Ahmet, after withdrawing `500.00` from `00001` | `withdrawal`: `00009`, `50.00` | Account not found; limit exceeded | `ERR_ACCOUNT_NOT_FOUND` |
+| EX-07d | 3 vs 4 | Ahmet, after withdrawing `750.00` from `00001` | `withdrawal`: `00009`, `50.00` | Account not found; limit exceeded | `ERR_ACCOUNT_NOT_FOUND` |
 | EX-07e | 4 vs 5 | Ahmet | `withdrawal`: `00001`, `1500.00` | Limit exceeded; insufficient funds | `ERR_WITHDRAWAL_LIMIT` |
 | EX-07f | 1 vs 3 | Admin | `transfer`: `00001`, `Mehmet`, `00001`, `10.00` | Owner mismatch; same account | `ERR_OWNER_MISMATCH` |
 

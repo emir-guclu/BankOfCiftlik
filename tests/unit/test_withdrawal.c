@@ -142,38 +142,38 @@ static void test_balance_boundary(void)
 static void test_limit(void)
 {
     standard_session();
-    check_accepted("TC-WD-10 total 499.99", "00001", NULL, 49999, 99996, 1);
-    check_accepted("TC-WD-11 total exactly 500.00", "00001", NULL, 1, 99990, 2);
-    check_rejected("TC-WD-12 total 500.01", "00001", NULL, 1,
+    check_accepted("TC-WD-10 total 749.99", "00001", NULL, 74999, 74996, 1);
+    check_accepted("TC-WD-11 total exactly 750.00", "00001", NULL, 1, 74990, 2);
+    check_rejected("TC-WD-12 total 750.01", "00001", NULL, 1,
                    ERR_WITHDRAWAL_LIMIT);
 
     standard_session();
-    check_rejected("TC-WD-13 single 500.01", "00001", NULL, 50001,
+    check_rejected("TC-WD-13 single 750.01", "00001", NULL, 75001,
                    ERR_WITHDRAWAL_LIMIT);
 
     standard_session();
     check_accepted("TC-WD-14 200.00 accepted", "00001", NULL, 20000, 129995, 1);
-    check_rejected("TC-WD-15 then 300.01 rejected", "00001", NULL, 30001,
+    check_rejected("TC-WD-15 then 550.01 rejected", "00001", NULL, 55001,
                    ERR_WITHDRAWAL_LIMIT);
     check_accepted("TC-WD-16 rejection does not use up the limit", "00001",
-                   NULL, 30000, 99990, 2);
+                   NULL, 55000, 74990, 2);
 
     standard_session();
     check_accepted("TC-WD-17 first of two own accounts", "00001", NULL, 30000,
                    119995, 1);
     check_rejected("TC-WD-18 limit is shared by own accounts", "00004", NULL,
-                   20001, ERR_WITHDRAWAL_LIMIT);
+                   45001, ERR_WITHDRAWAL_LIMIT);
     check_accepted("TC-WD-19 second account up to the shared limit", "00004",
-                   NULL, 20000, 79990, 1);
+                   NULL, 45000, 54990, 1);
 }
 
 static void test_admin(void)
 {
     admin_session();
     check_accepted("TC-WD-20 admin exempt from limit, SP fee charged", "00001",
-                   "Ahmet", 50001, 99994, 1);
+                   "Ahmet", 75001, 74994, 1);
     check_accepted("TC-WD-21 admin exempt from cumulative limit", "00001",
-                   "Ahmet", 50001, 49988, 2);
+                   "Ahmet", 50001, 24988, 2);
     check_accepted("TC-WD-22 admin pays NP fee", "00002", "Mehmet", 10000,
                    19990, 1);
     check_rejected("TC-WD-23 admin owner mismatch", "00001", "Mehmet", 100,
@@ -240,9 +240,9 @@ static void test_priority(void)
     check_rejected("TC-WD-43 rank 2 before 3: bad amount, disabled", "00005",
                    NULL, 0, ERR_INVALID_AMOUNT);
     check_rejected("TC-WD-44 rank 3 before 4: unknown account, over limit",
-                   "00009", NULL, 50001, ERR_ACCOUNT_NOT_FOUND);
+                   "00009", NULL, 75001, ERR_ACCOUNT_NOT_FOUND);
     check_rejected("TC-WD-45 rank 3 before 4: disabled, over limit", "00005",
-                   NULL, 50001, ERR_ACCOUNT_DISABLED);
+                   NULL, 75001, ERR_ACCOUNT_DISABLED);
     check_rejected("TC-WD-46 rank 4 before 5: over limit and balance", "00001",
                    NULL, 150000, ERR_WITHDRAWAL_LIMIT);
 

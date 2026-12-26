@@ -49,7 +49,7 @@ SAME_ACCOUNT = "ERROR [ERR_SAME_ACCOUNT]: Source and target accounts must be dif
 LOCKED = ("ERROR [ERR_NEW_ACCOUNT_LOCKED]: Account was created in this session "
           "and is locked until the next session.")
 WITHDRAWAL_LIMIT = ("ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of "
-                    "500.00 TL would be exceeded.")
+                    "750.00 TL would be exceeded.")
 TRANSFER_LIMIT = ("ERROR [ERR_TRANSFER_LIMIT]: Session transfer limit of "
                   "1000.00 TL would be exceeded.")
 PAYBILL_LIMIT = ("ERROR [ERR_PAYBILL_LIMIT]: Session bill payment limit of "
@@ -136,7 +136,7 @@ class MonetaryTestCase(unittest.TestCase):
 class SessionTests(MonetaryTestCase):
     SPECIFICATION_INPUT = AHMET + [
         "withdrawal", "00001", "200.00",
-        "withdrawal", "00001", "300.01",
+        "withdrawal", "00001", "550.01",
         "transfer", "00001", "00002", "100.00",
         "paybill", "00001", "EC", "50.00",
         "logout"]
@@ -189,9 +189,9 @@ class SessionTests(MonetaryTestCase):
         self.assert_files(self.SPECIFICATION_ACCOUNTS, self.SPECIFICATION_HISTORY)
 
     def test_sm_03(self):
-        """TC-SM-03 specification 8.1 example TC-W02: 200.00 then 300.01"""
+        """TC-SM-03 specification 8.1 example TC-W02: 200.00 then 550.01"""
         messages = self.results(AHMET + ["withdrawal", "00001", "200.00",
-                                         "withdrawal", "00001", "300.01"])
+                                         "withdrawal", "00001", "550.01"])
         self.assertEqual(messages[1], WITHDRAWAL_LIMIT)
         self.assert_files(ACCOUNTS.replace("1500.00,SP,0", "1299.95,SP,1"),
                           HISTORY_HEADER + "withdrawal,00001,,,200.00,\n")
@@ -210,7 +210,7 @@ class SessionTests(MonetaryTestCase):
     def test_sm_05(self):
         """TC-SM-05 admin session: owner prompts, limit exemption, plan fees"""
         status, output = self.run_bank(ADMIN + [
-            "withdrawal", "00001", "Ahmet", "500.01",
+            "withdrawal", "00001", "Ahmet", "750.01",
             "transfer", "00002", "Mehmet", "00001", "100",
             "paybill", "00002", "Mehmet", "FI", "0.5",
             "logout"])
@@ -222,7 +222,7 @@ class SessionTests(MonetaryTestCase):
             "Enter account number:",
             "Enter owner name:",
             "Enter amount:",
-            "OK: Withdrew 500.01 TL from account 00001. Fee: 0.05 TL. Balance: 999.94 TL.",
+            "OK: Withdrew 750.01 TL from account 00001. Fee: 0.05 TL. Balance: 749.94 TL.",
             "Enter command:",
             "Enter source account number:",
             "Enter owner name:",
@@ -240,11 +240,11 @@ class SessionTests(MonetaryTestCase):
             SAVED])
         self.assertEqual(status, 0)
         self.assert_files(ACCOUNTS_HEADER
-                          + "00001,Ahmet,A,1099.94,SP,2\n"
+                          + "00001,Ahmet,A,849.94,SP,2\n"
                           + "00002,Mehmet,A,199.30,NP,2\n"
                           + "00003,Ayse,D,50.00,SP,0\n",
                           HISTORY_HEADER
-                          + "withdrawal,00001,,,500.01,\n"
+                          + "withdrawal,00001,,,750.01,\n"
                           + "transfer,00002,00001,,100.00,\n"
                           + "paybill,00002,,,0.50,FI\n")
 
@@ -276,14 +276,14 @@ class LimitAndBalanceTests(MonetaryTestCase):
     RICH = ACCOUNTS.replace("1500.00", "9000.00")
 
     def test_sm_07(self):
-        """TC-SM-07 withdrawal total 499.99, 500.00, then 500.01"""
-        self.assertEqual(self.results(AHMET + ["withdrawal", "00001", "499.99",
+        """TC-SM-07 withdrawal total 749.99, 750.00, then 750.01"""
+        self.assertEqual(self.results(AHMET + ["withdrawal", "00001", "749.99",
                                                "withdrawal", "00001", "0.01",
                                                "withdrawal", "00001", "0.01"]),
-                         ["OK: Withdrew 499.99 TL from account 00001. "
-                          "Fee: 0.05 TL. Balance: 999.96 TL.",
+                         ["OK: Withdrew 749.99 TL from account 00001. "
+                          "Fee: 0.05 TL. Balance: 749.96 TL.",
                           "OK: Withdrew 0.01 TL from account 00001. "
-                          "Fee: 0.05 TL. Balance: 999.90 TL.",
+                          "Fee: 0.05 TL. Balance: 749.90 TL.",
                           WITHDRAWAL_LIMIT])
 
     def test_sm_08(self):
@@ -316,13 +316,13 @@ class LimitAndBalanceTests(MonetaryTestCase):
         """TC-SM-10 two accounts of one owner share the withdrawal limit"""
         self.reset(ACCOUNTS + "00004,Ahmet,A,1000.00,NP,0\n")
         self.assertEqual(self.results(AHMET + ["withdrawal", "00001", "300.00",
-                                               "withdrawal", "00004", "200.01",
-                                               "withdrawal", "00004", "200.00"]),
+                                               "withdrawal", "00004", "450.01",
+                                               "withdrawal", "00004", "450.00"]),
                          ["OK: Withdrew 300.00 TL from account 00001. "
                           "Fee: 0.05 TL. Balance: 1199.95 TL.",
                           WITHDRAWAL_LIMIT,
-                          "OK: Withdrew 200.00 TL from account 00004. "
-                          "Fee: 0.10 TL. Balance: 799.90 TL."])
+                          "OK: Withdrew 450.00 TL from account 00004. "
+                          "Fee: 0.10 TL. Balance: 549.90 TL."])
 
     def test_sm_11(self):
         """TC-SM-11 500.05 is just enough to withdraw 500.00, 500.04 is not"""
@@ -394,7 +394,7 @@ class RejectionTests(MonetaryTestCase):
         self.assert_rejected(AHMET, ["withdrawal", "00001", "1500.00"],
                              WITHDRAWAL_LIMIT)
         self.reset()
-        self.assertEqual(self.results(AHMET + ["withdrawal", "00001", "500.00",
+        self.assertEqual(self.results(AHMET + ["withdrawal", "00001", "750.00",
                                                "withdrawal", "00009", "50.00"])[1],
                          NOT_FOUND)
 

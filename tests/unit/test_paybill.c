@@ -297,7 +297,7 @@ static void test_specification_session(void)
     standard_session();
     check("TC-PB-54 specification 4.3 command results",
           transaction_withdraw(&state, "00001", NULL, 20000) == BANK_OK
-          && transaction_withdraw(&state, "00001", NULL, 30001)
+          && transaction_withdraw(&state, "00001", NULL, 55001)
              == ERR_WITHDRAWAL_LIMIT
           && transaction_transfer(&state, "00001", NULL, "00002", 10000)
              == BANK_OK

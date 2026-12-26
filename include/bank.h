@@ -28,7 +28,7 @@ typedef int64_t Kurus;
 #define FEE_SP_KURUS         ((Kurus)5)
 #define FEE_NP_KURUS         ((Kurus)10)
 
-#define LIMIT_WITHDRAWAL_KURUS  ((Kurus)50000)
+#define LIMIT_WITHDRAWAL_KURUS  ((Kurus)75000)
 #define LIMIT_TRANSFER_KURUS    ((Kurus)100000)
 #define LIMIT_PAYBILL_KURUS     ((Kurus)200000)
 
