@@ -1,6 +1,6 @@
 # Kişi 1 — Beyaz Kutu Analizi (Döngü Kapsamı ve `parse_amount` CFG Analizi)
 
-Bu belge, Kişi 1'in sorumlu olduğu `src/file_io.c` (`read_accounts`) ve `src/validation.c` (`parse_amount`) fonksiyonları için döngü kapsamı analizini ile `parse_amount` fonksiyonunun kontrol akış grafiği (CFG), temel blok, McCabe karmaşıklığı ve bağımsız yol analizini içerir.
+Bu belge, Kişi 1'in sorumlu olduğu `src/file_io.c` (`read_accounts`) ve `src/validation.c` (`parse_amount`) fonksiyonları için döngü kapsamı analizi ile `parse_amount` fonksiyonunun kontrol akış grafiği (CFG), temel blok, McCabe karmaşıklığı ve bağımsız yol analizini içerir.
 
 ---
 
