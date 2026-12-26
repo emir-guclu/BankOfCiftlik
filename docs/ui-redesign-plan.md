@@ -151,7 +151,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 1.3 Numara -> CommandType esleme fonksiyonu yaz: `selection_to_command(input, is_admin)` — `src/main.c`
 - [x] 1.4 `0` secimi ile temiz cikis (login oncesi exit 0, login sonrasi logout) — `src/main.c`
 - [x] 1.5 Gecersiz secim mesaji: "Invalid selection. Try again." — `src/main.c`
-- [ ] 1.6 `test_deposit_cli.py` guncelle: girdi satirlarinda `deposit` -> `4`, beklenen ciktida menu satirlari ekle — `tests/system/test_deposit_cli.py`
+- [x] 1.6 `test_deposit_cli.py` guncelle: girdi satirlarinda `deposit` -> `4`, beklenen ciktida menu satirlari ekle — `tests/system/test_deposit_cli.py` (13/13 gecti)
 - [ ] 1.7 `console-rules.md` guncelle: CR-05, CR-06 kurallarini yeni menu formatina uyarla, menu formati dokumante et — `docs/console-rules.md`
 - [x] 1.8 Derleme (0 uyari) + birim testler (705/705 kontrol gecti) dogrulandi
 
@@ -233,7 +233,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 - [x] 1. [Kisi 1] main.c'yi degistir, derle, mevcut birim testlerin gectigini dogrula
 - [x] 2. [Kisi 2] parse_command'a numara destegi (gereksiz bulundu, bkz. 2.1/2.2 notlari; yerine test_menu_navigation.py yazildi, 12/12 gecti)
-- [ ] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir
+- [x] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir (13/13 gecti)
 - [ ] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel)
 - [ ] 5. [Kisi 2] fuzz_runner.py guncelle + calistir
 - [ ] 6. [Kisi 2] mutant testlerini tekrar calistir
