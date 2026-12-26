@@ -38,8 +38,8 @@ source text for that README section, not a replacement for it.
 | CR-02 | Commands are read from the console, and the program prompts for their parameters. | [M] §2 |
 | CR-03 | Each successful operation is confirmed. | [M] §2 |
 | CR-04 | A rejected request explains the error and allows another command. No balance, account detail, counter or transaction record changes, and no fee is charged. | [M] GR-06 |
-| CR-05 | The command line contains the command name only. Parameters are entered on later lines, one per prompt. | [C] |
-| CR-06 | No banner, menu, help text or blank line is printed. The first output is `Enter command:`. | [C] |
+| CR-05 | The user selects a command by its menu number at the `Select:` prompt. The full command name is also accepted for backward compatibility. Parameters are entered on later lines, one per prompt. | [C] |
+| CR-06 | A banner (`=== Bank of Ciftlik ===`) is printed at startup. Before login, a menu shows `[1] Login` and `[0] Exit`. After login, a numbered menu lists available commands (standard: 1-4 + 0; admin: 1-8 + 0). The menu is reprinted after each command completes. | [C] |
 
 ### 2.2 Input lines
 
@@ -88,15 +88,19 @@ This order applies the priority in `docs/error-priority.md` to a prompted
 console. Collecting all parameters before validating them is a convention
 **[C]**. It gives each accepted command a fixed number of input lines.
 
-1. Print `Enter command:` and read one line.
+1. Print the appropriate menu and `Select:` prompt, then read one line.
+   Before login: pre-login menu (`[1] Login`, `[0] Exit`).
+   After login: standard or admin command menu.
+   The input may be a menu number or a command name (backward compatible).
 2. Apply the **command-stage checks** (section 3.2). On failure, print the error
+   (or "Invalid selection. Try again." for unrecognized pre-login input)
    and return to step 1. No parameter prompt is shown.
 3. Print **all** parameter prompts in order, reading one line after each. Do not
    report errors between prompts.
 4. Apply the **request-stage checks** (section 3.3). Report only the first
    failure and return to step 1.
 5. Apply the change in memory, print the success line and return to step 1.
-   After a successful `logout`, exit.
+   After a successful `logout` (menu number `0`), exit.
 
 `login` differs because its second prompt depends on the role. See section 5.1.
 
@@ -142,17 +146,22 @@ skipped and evaluation continues.
 
 ### 4.1 Commands
 
-Accepted, exactly as written **[M, §2]**: `login`, `logout`, `withdrawal`,
-`transfer`, `paybill`, `deposit`, `create`, `delete`, `disable`, `changeplan`.
+Accepted by menu number **[C]**: `1` (withdrawal), `2` (transfer), `3` (paybill),
+`4` (deposit), `5` (create), `6` (delete), `7` (disable), `8` (changeplan),
+`0` (logout). Numbers `5`-`8` are accepted only in admin mode.
+
+Also accepted by full name (backward compatible) **[M, §2]**: `login`, `logout`,
+`withdrawal`, `transfer`, `paybill`, `deposit`, `create`, `delete`, `disable`,
+`changeplan`.
 
 | Input during an active session | Result | Status |
 |---|---|---|
-| `deposit` | Accepted | [M] |
+| `4` or `deposit` | Accepted (deposit) | [C] / [M] |
 | `Deposit`, `DEPOSIT` | `ERR_INVALID_COMMAND` | [C] CR-09 |
 | ` deposit`, `deposit ` | `ERR_INVALID_COMMAND` | [C] CR-08 |
 | `withdraw`, `change plan` | `ERR_INVALID_COMMAND` | [M] §2 names |
 | `withdrawal 00001 50.00` | `ERR_INVALID_COMMAND` | [C] CR-05 |
-| Empty line | `ERR_INVALID_COMMAND` | [C] |
+| `9`, empty line | `ERR_INVALID_COMMAND` | [C] |
 
 ### 4.2 Roles
 

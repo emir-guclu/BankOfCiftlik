@@ -4,7 +4,7 @@
 
 - **Seed:** `20261226`
 - **Generator:** `Python random.Random`
-- **Executable:** `build/bank`
+- **Executable:** `build/bank.exe`
 - **Total scenarios:** 150
 - **Total requests evaluated:** 507
 - **Accepted requests:** 44

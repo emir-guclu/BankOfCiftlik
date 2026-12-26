@@ -152,7 +152,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 1.4 `0` secimi ile temiz cikis (login oncesi exit 0, login sonrasi logout) — `src/main.c`
 - [x] 1.5 Gecersiz secim mesaji: "Invalid selection. Try again." — `src/main.c`
 - [x] 1.6 `test_deposit_cli.py` guncelle: girdi satirlarinda `deposit` -> `4`, beklenen ciktida menu satirlari ekle — `tests/system/test_deposit_cli.py` (13/13 gecti)
-- [ ] 1.7 `console-rules.md` guncelle: CR-05, CR-06 kurallarini yeni menu formatina uyarla, menu formati dokumante et — `docs/console-rules.md`
+- [x] 1.7 `console-rules.md` guncelle: CR-05, CR-06 kurallarini yeni menu formatina uyarla, menu formati dokumante et — `docs/console-rules.md`
 - [x] 1.8 Derleme (0 uyari) + birim testler (705/705 kontrol gecti) dogrulandi
 
 **Not:** `parse_command` fonksiyonu eskisi gibi komut adlarini da kabul etmeye devam ediyor (geriye uyumluluk). Menu sadece numara gosterir ama kullanici isim de yazabilir. Bu sekilde birim testlerde degisiklik minimuma iner.
@@ -177,8 +177,8 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 3.1 `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` — `tests/system/test_monetary_commands.py`
 - [x] 3.2 Beklenen ciktilarda menu satirlarini ekle — `tests/system/test_monetary_commands.py`
 - [x] 3.3 Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir
-- [ ] 3.4 Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula
-- [ ] 3.5 Son entegrasyon testi: temiz kopyadan derle + tum testler gec
+- [x] 3.4 Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula (00001=1149.85, 00002=400.00, 00003=50.00 — birebir eslesti)
+- [x] 3.5 Son entegrasyon testi: derle (0 uyari) + 15 birim test suite (705+ kontrol) + 13 deposit CLI + 18 monetary CLI + 150 fuzz senaryo + 9/9 mutant killed — tumu gecti
 
 ---
 
@@ -238,6 +238,6 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 5. [Kisi 2] fuzz_runner.py guncelle + calistir (150 senaryo, 0 hata)
 - [x] 6. [Kisi 2] mutant testlerini tekrar calistir (9/9 killed, %100)
 - [x] 7. [Kisi 3] regresyon branch'inde test (43/43 sistem testi, 16/16 birim test programi gecti)
-- [ ] 8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol
+- [x] 8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol (tamamlandi: 0 uyari, 705+ birim, 31 sistem, 150 fuzz, 9/9 mutant, proje4 $4.3 dogrulandi)
 
 **Hedef:** 28 Aralik aksami her sey tamamlanmis ve son entegrasyon testi yapilmis olmali.
