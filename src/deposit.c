@@ -1,5 +1,6 @@
 #include "deposit.h"
 
+#include <limits.h>
 #include <string.h>
 
 #include "validation.h"
@@ -115,7 +116,8 @@ BankError execute_deposit(BankState *state,
         return err;
     }
 
-    if (state->transaction_count >= MAX_TRANSACTIONS) {
+    if (state->transaction_count >= MAX_TRANSACTIONS
+        || account->transaction_count == INT_MAX) {
         return ERR_CAPACITY_EXCEEDED;
     }
 

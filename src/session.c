@@ -137,7 +137,7 @@ BankError session_resolve_account(BankState *state, const char *id,
         return ERR_ACCOUNT_NOT_FOUND;
     }
     if (session_is_admin(&state->session)) {
-        if (strcmp(entered_owner, account->owner) != 0) {
+        if (entered_owner == NULL || strcmp(entered_owner, account->owner) != 0) {
             return ERR_OWNER_MISMATCH;
         }
     } else {

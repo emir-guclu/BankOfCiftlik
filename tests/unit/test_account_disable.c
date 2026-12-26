@@ -71,6 +71,15 @@ static void test_disable_new_account_locked(void)
     CHECK_EQ_INT(account_disable(&state, "00010", "Zeynep Kaya"), ERR_NEW_ACCOUNT_LOCKED);
 }
 
+static void test_disable_transaction_capacity_exceeded(void)
+{
+    reset_state(MODE_ADMIN);
+    add_account("00002", "Mehmet", STATUS_ACTIVE, false);
+    state.transaction_count = MAX_TRANSACTIONS;
+
+    CHECK_EQ_INT(account_disable(&state, "00002", "Mehmet"), ERR_CAPACITY_EXCEEDED);
+}
+
 static void test_disable_invalid_account_id(void)
 {
     reset_state(MODE_ADMIN);
@@ -99,6 +108,7 @@ int main(void)
     test_disable_not_found();
     test_disable_owner_mismatch();
     test_disable_new_account_locked();
+    test_disable_transaction_capacity_exceeded();
     test_disable_invalid_account_id();
     test_disable_invalid_owner_name();
     test_disable_then_delete_allowed();

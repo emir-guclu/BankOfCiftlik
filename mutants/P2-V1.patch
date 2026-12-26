@@ -1,0 +1,13 @@
+diff --git a/src/account.c b/src/account.c
+index 22f21e3..3cbe150 100644
+--- a/src/account.c
++++ b/src/account.c
+@@ -139,7 +139,7 @@ BankError account_create(BankState *state, const char *id, const char *owner,
+     account->status = STATUS_ACTIVE;
+     account->balance = balance;
+     account->plan = PLAN_SP;
+-    account->transaction_count = 1;
++    account->transaction_count = 0;
+     account->created_in_session = true;
+ 
+     record_create(state, id, owner, balance);

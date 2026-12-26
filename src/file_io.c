@@ -282,6 +282,33 @@ static bool replace_file(const char *source, const char *destination)
 #endif
 }
 
+static bool replace_both(const char *accounts_temp, const char *accounts_path,
+                         const char *history_temp, const char *history_path)
+{
+    char backup[TEMP_PATH_BUF];
+    int bak_len;
+    bool has_backup;
+
+    bak_len = snprintf(backup, sizeof backup, "%s.bak", history_path);
+    if (bak_len < 0 || (size_t)bak_len >= sizeof backup) {
+        return false;
+    }
+    has_backup = replace_file(history_path, backup);
+    if (replace_file(history_temp, history_path)) {
+        if (replace_file(accounts_temp, accounts_path)) {
+            if (has_backup) {
+                remove(backup);
+            }
+            return true;
+        }
+        remove(history_path);
+    }
+    if (has_backup) {
+        replace_file(backup, history_path);
+    }
+    return false;
+}
+
 BankError save_session_files(BankState *state)
 {
     char accounts_temp[TEMP_PATH_BUF];
@@ -303,8 +330,8 @@ BankError save_session_files(BankState *state)
 
     if (write_file(accounts_temp, state, write_accounts)
         && write_file(transactions_temp, state, write_transactions)
-        && replace_file(transactions_temp, state->transactions_path)
-        && replace_file(accounts_temp, state->accounts_path)) {
+        && replace_both(accounts_temp, state->accounts_path,
+                        transactions_temp, state->transactions_path)) {
         return BANK_OK;
     }
     remove(accounts_temp);

@@ -1,0 +1,13 @@
+diff --git a/include/bank.h b/include/bank.h
+index 199106c..c7cfd5a 100644
+--- a/include/bank.h
++++ b/include/bank.h
+@@ -13,7 +13,7 @@ typedef int64_t Kurus;
+ #define ACCOUNT_ID_MAX       99999
+ 
+ #define OWNER_NAME_MIN_LEN   1
+-#define OWNER_NAME_MAX_LEN   20
++#define OWNER_NAME_MAX_LEN   21
+ #define OWNER_NAME_BUF       (OWNER_NAME_MAX_LEN * 4 + 1)
+ 
+ #define COMPANY_CODE_LEN     2

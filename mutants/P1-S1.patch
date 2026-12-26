@@ -1,0 +1,11 @@
+diff --git a/src/deposit.c b/src/deposit.c
+--- a/src/deposit.c
++++ b/src/deposit.c
+@@ -40,7 +40,6 @@ static BankError check_deposit_balance(Kurus balance,
+     if (amount > BALANCE_MAX_KURUS - balance + fee) {
+         return ERR_BALANCE_OVERFLOW;
+     }
+-    *out_balance = balance + amount - fee;
+     return BANK_OK;
+ }
+ 

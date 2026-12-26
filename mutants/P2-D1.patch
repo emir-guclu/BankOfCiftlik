@@ -1,0 +1,13 @@
+diff --git a/src/session.c b/src/session.c
+index 853d9bd..74134be 100644
+--- a/src/session.c
++++ b/src/session.c
+@@ -154,7 +154,7 @@ BankError session_check_withdrawal_limit(const Session *session, Kurus amount)
+     if (session_is_admin(session)) {
+         return BANK_OK;
+     }
+-    if (session->limits.withdrawn_total + amount > LIMIT_WITHDRAWAL_KURUS) {
++    if (session->limits.withdrawn_total + amount >= LIMIT_WITHDRAWAL_KURUS) {
+         return ERR_WITHDRAWAL_LIMIT;
+     }
+     return BANK_OK;

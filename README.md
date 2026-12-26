@@ -32,7 +32,7 @@ Requires a C11-capable `gcc` compiler (tested with MSYS2 `gcc` 15.2.0 on Windows
 
 ```powershell
 New-Item -ItemType Directory -Force -Path build | Out-Null
-gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude src/main.c src/session.c src/file_io.c -o build/bank.exe
+gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude (Get-ChildItem src/*.c).FullName -o build/bank.exe
 ```
 
 ### Linux / macOS
@@ -129,13 +129,62 @@ python3 tests/fuzz/fuzz_runner.py --seed 20261226
 Full specification: [docs/console-rules.md](docs/console-rules.md) and [docs/error-priority.md](docs/error-priority.md).
 
 ### Input & Session Model
-- One run handles one session. No banner, menu, or blank line is printed; the first line is `Enter command:`.
-- Command lines contain only the command name; parameters are prompted one per line.
+- One run handles one session. A banner and a numbered menu are shown before login and after every command; type the menu number (or the full command name, still accepted for backward compatibility) at the `Select:` prompt.
+- Command lines contain only the command name or menu number; parameters are prompted one per line.
 - Lines accept both LF and CRLF. Nothing else is trimmed (leading/trailing spaces are significant). Lines over 255 bytes or containing NUL bytes are treated as malformed.
 - All input is case-sensitive: commands and roles are lowercase; company codes are uppercase; owner names are compared verbatim (UTF-8, 1–20 code points, no `,`, `"`, or line breaks, not all spaces/tabs).
 - Monetary amounts use integer kurus (`Kurus` / `int64_t`), formatted with a decimal point and at most 2 decimals on input (e.g. `10`, `10.5`, `10.50`). Positive required for monetary commands; `0.00` allowed for initial balance.
 - Account numbers are exactly 5 ASCII digits from `00001` to `99999`.
 - Company codes: `EC` (electricity), `CQ` (credit card), `FI` (internet).
+
+### Example Session
+
+```
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select: 1
+Enter role (standard/admin): standard
+Enter owner name: Ahmet
+OK: Logged in as standard user Ahmet.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select: 1
+Enter account number: 00001
+Enter amount: 50.00
+OK: Withdrew 50.00 TL from account 00001. Fee: 0.05 TL. Balance: 1449.95 TL.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select: 0
+OK: Logged out. Files saved.
+```
+
+The admin menu additionally shows `[5] Create Account`, `[6] Delete Account`,
+`[7] Disable Account` and `[8] Change Plan`. Typing the full command name
+(e.g. `withdrawal`, `logout`) at any `Select:` prompt still works.
+
+### Menu Selections
+
+| Number | Command | Standard | Admin |
+|---|---|---|---|
+| `1` | `withdrawal` | yes | yes |
+| `2` | `transfer` | yes | yes |
+| `3` | `paybill` | yes | yes |
+| `4` | `deposit` | yes | yes |
+| `5` | `create` | no | yes |
+| `6` | `delete` | no | yes |
+| `7` | `disable` | no | yes |
+| `8` | `changeplan` | no | yes |
+| `0` | `logout` (or `exit` before login) | yes | yes |
 
 ### Prompt Order
 

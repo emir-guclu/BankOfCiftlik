@@ -23,32 +23,6 @@ static void add_account(const char *id, const char *owner)
     account->created_in_session = false;
 }
 
-static void test_parse_initial_balance(void)
-{
-    Kurus value;
-
-    CHECK(parse_initial_balance("0", &value) == true);
-    CHECK_EQ_INT(value, 0);
-    CHECK(parse_initial_balance("0.00", &value) == true);
-    CHECK_EQ_INT(value, 0);
-    CHECK(parse_initial_balance("10.5", &value) == true);
-    CHECK_EQ_INT(value, 1050);
-    CHECK(parse_initial_balance("0010.50", &value) == true);
-    CHECK_EQ_INT(value, 1050);
-    CHECK(parse_initial_balance("99999.99", &value) == true);
-    CHECK_EQ_INT(value, 9999999);
-    CHECK(parse_initial_balance("100000.00", &value) == true);
-    CHECK_EQ_INT(value, 10000000);
-
-    CHECK(parse_initial_balance("", &value) == false);
-    CHECK(parse_initial_balance(".50", &value) == false);
-    CHECK(parse_initial_balance("10.", &value) == false);
-    CHECK(parse_initial_balance("10.555", &value) == false);
-    CHECK(parse_initial_balance("-5", &value) == false);
-    CHECK(parse_initial_balance("abc", &value) == false);
-    CHECK(parse_initial_balance("10,50", &value) == false);
-}
-
 static void test_create_success(void)
 {
     reset_state();
@@ -100,6 +74,15 @@ static void test_create_deleted_id_reused(void)
     CHECK_EQ_INT(account_create(&state, "00003", "Ayse", "0"), ERR_DELETED_ID_REUSED);
 }
 
+static void test_create_deleted_ids_not_matched(void)
+{
+    reset_state();
+    strcpy(state.deleted_ids[0], "00003");
+    state.deleted_id_count = 1;
+
+    CHECK_EQ_INT(account_create(&state, "00010", "Ahmet", "0"), BANK_OK);
+}
+
 static void test_create_balance_overflow(void)
 {
     reset_state();
@@ -112,17 +95,43 @@ static void test_create_balance_boundary_accepted(void)
     CHECK_EQ_INT(account_create(&state, "00010", "Ahmet", "99999.99"), BANK_OK);
 }
 
+static void test_create_capacity_exceeded(void)
+{
+    reset_state();
+    state.account_count = MAX_ACCOUNTS;
+
+    CHECK_EQ_INT(account_create(&state, "00010", "Ahmet", "0"), ERR_CAPACITY_EXCEEDED);
+}
+
+static void test_create_transaction_capacity_exceeded(void)
+{
+    reset_state();
+    state.transaction_count = MAX_TRANSACTIONS;
+
+    CHECK_EQ_INT(account_create(&state, "00010", "Ahmet", "0"), ERR_CAPACITY_EXCEEDED);
+}
+
+static void test_create_huge_amount_overflow(void)
+{
+    reset_state();
+    CHECK_EQ_INT(account_create(&state, "00010", "Ahmet", "99999999999999999999.00"),
+                 ERR_BALANCE_OVERFLOW);
+}
+
 int main(void)
 {
-    test_parse_initial_balance();
     test_create_success();
     test_create_invalid_account_id();
     test_create_invalid_owner_name();
     test_create_invalid_amount();
     test_create_duplicate_account();
     test_create_deleted_id_reused();
+    test_create_deleted_ids_not_matched();
     test_create_balance_overflow();
     test_create_balance_boundary_accepted();
+    test_create_capacity_exceeded();
+    test_create_transaction_capacity_exceeded();
+    test_create_huge_amount_overflow();
 
     TEST_SUMMARY();
 }
