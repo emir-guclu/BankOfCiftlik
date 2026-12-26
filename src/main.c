@@ -183,6 +183,29 @@ static int handle_create(BankState *state)
     return KEEP_RUNNING;
 }
 
+static int handle_delete(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter owner name:", owner)) {
+        return handle_end_of_input(state);
+    }
+
+    error = account_delete(state, id, owner);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Deleted account %s.\n", id);
+    return KEEP_RUNNING;
+}
+
 static int run_command(BankState *state, CommandType command)
 {
     BankError error = session_check_command(state, command);
@@ -198,6 +221,8 @@ static int run_command(BankState *state, CommandType command)
         return handle_logout(state);
     case CMD_CREATE:
         return handle_create(state);
+    case CMD_DELETE:
+        return handle_delete(state);
     default:
         print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
         return KEEP_RUNNING;
