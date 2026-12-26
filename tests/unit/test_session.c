@@ -10,6 +10,7 @@
 #define MKDIR(path) mkdir(path, 0755)
 #endif
 
+#include "../../include/account.h"
 #include "../../include/session.h"
 #include "../../include/file_io.h"
 #include "test_framework.h"
@@ -87,6 +88,19 @@ static void reset_state(void)
     memset(&state, 0, sizeof state);
     strcpy(state.accounts_path, TMP_ACCOUNTS);
     strcpy(state.transactions_path, TMP_TRANSACTIONS);
+}
+
+static void add_account(const char *id, const char *owner, AccountStatus status)
+{
+    Account *account = &state.accounts[state.account_count++];
+
+    strcpy(account->id, id);
+    strcpy(account->owner, owner);
+    account->status = status;
+    account->balance = 0;
+    account->plan = PLAN_SP;
+    account->transaction_count = 0;
+    account->created_in_session = false;
 }
 
 static void test_parse_command(void)
@@ -265,6 +279,81 @@ static void test_abort_leaves_files_untouched(void)
     remove("tests/tmp/before_abort.csv");
 }
 
+static void test_resolve_account_admin_match(void)
+{
+    reset_state();
+    state.session.mode = MODE_ADMIN;
+    add_account("00001", "Ahmet", STATUS_ACTIVE);
+
+    Account *account = NULL;
+    BankError error = session_resolve_account(&state, "00001", "Ahmet", &account);
+
+    CHECK_EQ_INT(error, BANK_OK);
+    CHECK(account != NULL);
+    CHECK(strcmp(account->id, "00001") == 0);
+}
+
+static void test_resolve_account_admin_mismatch(void)
+{
+    reset_state();
+    state.session.mode = MODE_ADMIN;
+    add_account("00001", "Ahmet", STATUS_ACTIVE);
+
+    Account *account = NULL;
+    BankError error = session_resolve_account(&state, "00001", "Mehmet", &account);
+
+    CHECK_EQ_INT(error, ERR_OWNER_MISMATCH);
+}
+
+static void test_resolve_account_not_found(void)
+{
+    reset_state();
+    state.session.mode = MODE_ADMIN;
+    add_account("00001", "Ahmet", STATUS_ACTIVE);
+
+    Account *account = NULL;
+    BankError error = session_resolve_account(&state, "00099", "Ahmet", &account);
+
+    CHECK_EQ_INT(error, ERR_ACCOUNT_NOT_FOUND);
+}
+
+static void test_resolve_account_standard_own(void)
+{
+    reset_state();
+    state.session.mode = MODE_STANDARD;
+    strcpy(state.session.owner, "Ahmet");
+    add_account("00001", "Ahmet", STATUS_ACTIVE);
+
+    Account *account = NULL;
+    BankError error = session_resolve_account(&state, "00001", NULL, &account);
+
+    CHECK_EQ_INT(error, BANK_OK);
+    CHECK(account != NULL);
+}
+
+static void test_resolve_account_standard_other_owner(void)
+{
+    reset_state();
+    state.session.mode = MODE_STANDARD;
+    strcpy(state.session.owner, "Ahmet");
+    add_account("00002", "Mehmet", STATUS_ACTIVE);
+
+    Account *account = NULL;
+    BankError error = session_resolve_account(&state, "00002", NULL, &account);
+
+    CHECK_EQ_INT(error, ERR_UNAUTHORIZED);
+}
+
+static void test_is_admin(void)
+{
+    Session session;
+
+    session.mode = MODE_ADMIN;
+    CHECK(session_is_admin(&session) == true);
+    session.mode = MODE_STANDARD;
+    CHECK(session_is_admin(&session) == false);
+}
+
 int main(void)
 {
     ensure_tmp_dir();
@@ -285,6 +374,12 @@ int main(void)
     test_second_login_rejected_by_command_stage();
     test_logout_saves_files_and_clears_session();
     test_abort_leaves_files_untouched();
+    test_resolve_account_admin_match();
+    test_resolve_account_admin_mismatch();
+    test_resolve_account_not_found();
+    test_resolve_account_standard_own();
+    test_resolve_account_standard_other_owner();
+    test_is_admin();
 
     TEST_SUMMARY();
 }

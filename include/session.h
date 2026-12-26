@@ -23,4 +23,9 @@ BankError session_logout(BankState *state);
  * Always returns ERR_EOF_ABORT. */
 BankError session_abort(BankState *state);
 
+bool session_is_admin(const Session *session);
+
+BankError session_resolve_account(BankState *state, const char *id,
+                                   const char *entered_owner, Account **out);
+
 #endif

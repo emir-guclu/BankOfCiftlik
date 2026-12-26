@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "account.h"
 #include "file_io.h"
 
 CommandType parse_command(const char *line)
@@ -120,4 +121,30 @@ BankError session_abort(BankState *state)
     state->transaction_count = 0;
     state->deleted_id_count = 0;
     return ERR_EOF_ABORT;
+}
+
+bool session_is_admin(const Session *session)
+{
+    return session->mode == MODE_ADMIN;
+}
+
+BankError session_resolve_account(BankState *state, const char *id,
+                                   const char *entered_owner, Account **out)
+{
+    Account *account = find_account(state, id);
+
+    if (account == NULL) {
+        return ERR_ACCOUNT_NOT_FOUND;
+    }
+    if (session_is_admin(&state->session)) {
+        if (strcmp(entered_owner, account->owner) != 0) {
+            return ERR_OWNER_MISMATCH;
+        }
+    } else {
+        if (strcmp(state->session.owner, account->owner) != 0) {
+            return ERR_UNAUTHORIZED;
+        }
+    }
+    *out = account;
+    return BANK_OK;
 }
