@@ -167,8 +167,8 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
       **Uyarlandi:** Numara->komut eslemesi `main.c`'de `static` oldugu icin birim testle dogrudan erisilemiyor; onun yerine `tests/system/test_menu_navigation.py` eklendi (gercek binary'yi numarali secimlerle calistirip standart/admin menu yonlendirmesini, gecersiz secim mesajini ve EOF davranisini dogruluyor).
 - [ ] 2.3 `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat — `tests/fuzz/fuzz_runner.py`
 - [ ] 2.4 Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle
-- [ ] 2.5 Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) — `scripts/run_mutants.py`
-- [ ] 2.6 `README.md` konsol kullanim ornegini guncelle — `README.md`
+- [x] 2.5 Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) — `scripts/run_mutants.py` (menu degisikliginden sonra da 9/9 killed, skor %100, `mutants/results.md` guncellendi)
+- [x] 2.6 `README.md` konsol kullanim ornegini guncelle — `README.md` (yanlis olan "No banner, menu..." cumlesi duzeltildi; gercek binary'den alinan tam ornek oturum ve numara-komut tablosu eklendi)
 
 ### Kisi 3 - Monetary Sistem Testleri + Regresyon
 
