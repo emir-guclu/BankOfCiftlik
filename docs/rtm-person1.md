@@ -39,7 +39,7 @@ Derleme bayrakları: `gcc -std=c11 -Wall -Wextra -Wpedantic -Iinclude` (sıfır 
 
 | Test Paketi | Komut / Dosya | Sonuç |
 |---|---|---|
-| Girdi doğrulama birim testleri | `tests/unit/test_validation.c` | `105/105` geçti |
+| Girdi doğrulama birim testleri | `tests/unit/test_validation.c` | `113/113` geçti |
 | Dosya işlemleri birim testleri | `tests/unit/test_file_io.c` | `132/132` geçti |
 | `deposit` birim testleri | `tests/unit/test_deposit.c` | `103/103` geçti |
 | Kişi 2 gözden geçirme birim testleri | `tests/unit/test_session_review.c` | `30/30` geçti |

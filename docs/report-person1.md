@@ -43,7 +43,7 @@ Ayrıntılı gereksinim–test eşlemesi için [rtm-person1.md](rtm-person1.md) 
 - **`parse_amount` CFG analizi:**
   - Düğüm sayısı `N = 35`, kenar sayısı `E = 50`, karar düğümü sayısı `P = 16`, McCabe karmaşıklığı **`V(G) = 17`**.
   - `17` bağımsız yoldan **`13` tanesi yürütülebilir**, **`4` tanesi (`P4`, `P14`, `P15`, `P16`) yapısal olarak yürütülemez**.
-  - Yürütülebilir `13` yoldan `9` tanesi mevcut `test_validation.c` ile doğrudan kapsanmış; kalan `4` yol (`P2`, `P6`, `P12`, `P17`) NULL işaretçi veya tam sınır taşma çağrılarına karşılık gelmektedir.
+  - Yürütülebilir `13` yolun tamamı (**`13/13` — %100**) ve `34` temel bloğun tamamı (**`34/34` — %100**) `test_validation.c` ile doğrudan kapsanmıştır (`P2`, `P6`, `P12`, `P17` ve `B26` dahil).
 
 ### 3.2 Mutasyon Testi (`mutants/person-1.md`)
 Aynı özgün taban kod üzerinde (`10a9076`) tek değişiklikli 3 mutant oluşturuldu ve `scripts/run_mutants.py` ile doğrulandı:
@@ -69,11 +69,11 @@ Aynı özgün taban kod üzerinde (`10a9076`) tek değişiklikli 3 mutant oluşt
 | Alan | Teslim Edilen Dosyalar |
 |---|---|
 | Dokümantasyon | `README.md`, `docs/console-rules.md` (B-2 notu), `docs/rtm-person1.md`, `docs/report-person1.md` |
-| Girdi doğrulama (`GR-01`, `GR-02`) | `include/validation.h`, `src/validation.c`, `tests/unit/test_validation.c` (`105/105`) |
+| Girdi doğrulama (`GR-01`, `GR-02`) | `include/validation.h`, `src/validation.c`, `tests/unit/test_validation.c` (`113/113`) |
 | Dosya işlemleri (`FS-01`, `FS-03`) | `include/file_io.h`, `src/file_io.c`, `tests/fixtures/*.csv`, `tests/unit/test_file_io.c` (`132/132`) |
 | Para yatırma (`FR-05`, `GR-03`, `GR-05`, `GR-06`) | `include/deposit.h`, `src/deposit.c`, `src/main.c` (`handle_deposit`), `tests/unit/test_deposit.c` (`103/103`), `tests/system/test_deposit_cli.py` (`12/12`) |
 | Fuzz testi | `tests/fuzz/fuzz_runner.py`, `docs/fuzz-report.md` |
 | Beyaz kutu ve mutasyon | `docs/whitebox-person1.md`, `mutants/P1-V1.patch`, `mutants/P1-D1.patch`, `mutants/P1-S1.patch`, `mutants/person-1.md` |
 | Kod gözden geçirme ve eşli çalışma | `docs/review-person2.md`, `tests/unit/test_session_review.c` (`30/30`), `docs/pairing-logs.md` |
 
-Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic`) ve tüm Kişi 1 birim/sistem testleri tek seferde uyarı ve hata olmadan geçmiştir (`105 + 132 + 103 + 30 = 370` C birim kontrolü ve `12` CLI sistem testi).
+Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic`) ve tüm Kişi 1 birim/sistem testleri tek seferde uyarı ve hata olmadan geçmiştir (`113 + 132 + 103 + 30 = 378` C birim kontrolü ve `12` CLI sistem testi).
