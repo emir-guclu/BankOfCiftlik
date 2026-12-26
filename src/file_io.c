@@ -15,13 +15,13 @@
 #define TRANSACTIONS_HEADER "command,account_id,target_id,owner,amount,company"
 #define ACCOUNT_FIELDS      6
 #define RECORD_BUF          256
-#define TEMP_PATH_BUF       (BANK_PATH_MAX + 4)
+#define TEMP_PATH_BUF       (BANK_PATH_MAX + 5)
+
+_Static_assert(RECORD_BUF >= ACCOUNT_ID_LEN + OWNER_NAME_BUF + 32,
+               "RECORD_BUF too small for account record");
 
 typedef enum { RECORD_OK, RECORD_END, RECORD_BAD } RecordResult;
 
-/* ---------- Loading ---------- */
-
-/* Reads one record without its LF or CRLF. */
 static RecordResult read_record(FILE *file, char *buffer, size_t size)
 {
     size_t length = 0;
@@ -47,7 +47,6 @@ static RecordResult read_record(FILE *file, char *buffer, size_t size)
     return RECORD_OK;
 }
 
-/* Splits line in place. Returns false unless there are exactly count fields. */
 static bool split_fields(char *line, char *fields[], int count)
 {
     int found = 1;
@@ -65,7 +64,6 @@ static bool split_fields(char *line, char *fields[], int count)
     return found == count;
 }
 
-/* Parses digits only, up to maximum. */
 static bool parse_digits(const char *text, size_t length, int64_t maximum,
                          int64_t *value)
 {
@@ -86,21 +84,22 @@ static bool parse_digits(const char *text, size_t length, int64_t maximum,
     return true;
 }
 
-/* CSV balances always have exactly two decimals (specification, section 4). */
 static bool parse_csv_balance(const char *text, Kurus *balance)
 {
     const char *point = strchr(text, '.');
-    int64_t lira;
-    int64_t kurus;
+    Kurus total = 0;
+    bool overflow = false;
 
     if (point == NULL || strlen(point + 1) != 2) {
         return false;
     }
-    if (!parse_digits(text, (size_t)(point - text), BALANCE_MAX_KURUS / 100, &lira)
-        || !parse_digits(point + 1, 2, 99, &kurus)) {
+    if (!parse_amount(text, true, &total, &overflow) || overflow) {
         return false;
     }
-    *balance = lira * 100 + kurus;
+    if (total < BALANCE_MIN_KURUS || total > BALANCE_MAX_KURUS) {
+        return false;
+    }
+    *balance = total;
     return true;
 }
 
@@ -116,7 +115,7 @@ static bool parse_account(char *line, Account *account)
     if (!is_valid_account_id(fields[0]) || !is_valid_owner_name(fields[1])) {
         return false;
     }
-    strcpy(account->id, fields[0]);      /* lengths checked above */
+    strcpy(account->id, fields[0]);
     strcpy(account->owner, fields[1]);
 
     if (strcmp(fields[2], "A") == 0) {
@@ -194,8 +193,6 @@ BankError load_accounts(BankState *state)
     return error;
 }
 
-/* ---------- Saving ---------- */
-
 void print_kurus(FILE *out, Kurus amount)
 {
     fprintf(out, "%" PRId64 ".%02d", amount / 100, (int)(amount % 100));
@@ -244,7 +241,6 @@ static const char *company_name(CompanyCode company)
     }
 }
 
-/* Commands must leave fields that FS-03 does not list empty or zero. */
 static void write_transactions(FILE *file, const BankState *state)
 {
     fprintf(file, "%s\n", TRANSACTIONS_HEADER);
@@ -280,23 +276,27 @@ static bool write_file(const char *path, const BankState *state,
 static bool replace_file(const char *source, const char *destination)
 {
 #ifdef _WIN32
-    /* rename() does not overwrite an existing file on Windows. */
     return MoveFileExA(source, destination, MOVEFILE_REPLACE_EXISTING) != 0;
 #else
     return rename(source, destination) == 0;
 #endif
 }
 
-/* Both files are written in full to temporary files first, so a failed write
- * leaves the originals untouched. */
 BankError save_session_files(BankState *state)
 {
     char accounts_temp[TEMP_PATH_BUF];
     char transactions_temp[TEMP_PATH_BUF];
+    int acc_len;
+    int tx_len;
 
-    snprintf(accounts_temp, sizeof accounts_temp, "%s.tmp", state->accounts_path);
-    snprintf(transactions_temp, sizeof transactions_temp, "%s.tmp",
-             state->transactions_path);
+    acc_len = snprintf(accounts_temp, sizeof accounts_temp, "%s.tmp",
+                       state->accounts_path);
+    tx_len = snprintf(transactions_temp, sizeof transactions_temp, "%s.tmp",
+                      state->transactions_path);
+    if (acc_len < 0 || (size_t)acc_len >= sizeof accounts_temp
+        || tx_len < 0 || (size_t)tx_len >= sizeof transactions_temp) {
+        return ERR_FILE_WRITE;
+    }
 
     qsort(state->accounts, state->account_count, sizeof state->accounts[0],
           compare_accounts);
