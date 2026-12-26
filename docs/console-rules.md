@@ -792,7 +792,7 @@ No shared file was changed. Each interim rule is a proposed convention **[C]**.
 | ID | Gap | Interim rule | Suggested follow-up |
 |---|---|---|---|
 | B-1 | No error code for an invalid role | Use `ERR_LOGIN_FAILED` | Consider `ERR_INVALID_ROLE` |
-| B-2 | `OWNER_NAME_BUF` (21) holds 20 **bytes** plus NUL, but GR-01 allows 20 **characters** and the files are UTF-8. A valid 20-character name containing `ş` or `ğ` does not fit. | The specification applies: count characters. Names over 20 bytes cannot be stored until the buffer changes. | Enlarge the buffer to 81 bytes (20 x 4 + 1) |
+| B-2 | `OWNER_NAME_BUF` was originally 21 bytes (ASCII only), whereas GR-01 allows 20 UTF-8 characters. **Resolved in `f70203e`:** `OWNER_NAME_BUF` is now `OWNER_NAME_MAX_LEN * 4 + 1` (81 bytes). | Count UTF-8 code points (1–20); reject invalid UTF-8 sequences. | Resolved (`f70203e`) |
 | B-3 | No separate code for a file that exists but cannot be opened | Use `ERR_FILE_MISSING` | None required |
 | B-4 | `MAX_ACCOUNTS` (1024), `MAX_TRANSACTIONS` (2048) and `MAX_DELETED_IDS` (256) impose limits that the specification does not | Reject with `ERR_CAPACITY_EXCEEDED` | Record as a known limitation in the report, or use dynamic storage |
 | B-5 | `ERR_UNAUTHORIZED` covers both admin-only commands and another customer's account | One shared message | None required |
@@ -813,7 +813,7 @@ The agreed five-rank order is used unchanged. These points are not covered by it
 
 | ID | Proposed decision | Reference |
 |---|---|---|
-| D-1 | Resolve the owner-name buffer size before implementation | B-2 |
+| D-1 | Resolve the owner-name buffer size before implementation (resolved in `f70203e`, 81 bytes) | B-2 |
 | D-2 | Newline-terminated prompts; no parameters on the command line | CR-05, CR-15, E-1 |
 | D-3 | Collect all parameters, then report one error | 3.1 |
 | D-4 | No trimming; case-sensitive commands, roles and company codes; 255-byte line limit | CR-08, CR-09, CR-13 |
