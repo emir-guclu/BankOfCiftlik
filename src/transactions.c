@@ -112,7 +112,6 @@ BankError commit_transaction(BankState *state, const Transaction *record,
     return BANK_OK;
 }
 
-/* Format of the initiating account and, for admins, the entered owner. */
 static BankError check_initiator_format(const BankState *state, const char *id,
                                         const char *owner)
 {
@@ -125,8 +124,6 @@ static BankError check_initiator_format(const BankState *state, const char *id,
     return BANK_OK;
 }
 
-/* No account can hold more than the maximum balance, so capping keeps the
- * request rejected and stops the limit sum from overflowing. */
 static Kurus cap_amount(Kurus amount)
 {
     if (amount > BALANCE_MAX_KURUS) {
@@ -135,8 +132,6 @@ static Kurus cap_amount(Kurus amount)
     return amount;
 }
 
-/* Rank 1 check. It runs only when its inputs are usable: a malformed id or
- * owner, or an unknown account, leaves *account NULL for the later ranks. */
 static BankError authorize_account(BankState *state, const char *id,
                                    const char *owner, Account **account)
 {
@@ -153,7 +148,6 @@ static BankError authorize_account(BankState *state, const char *id,
     return error;
 }
 
-/* Rank 3 checks for a single account, NULL when it is unknown. */
 static BankError check_paying_account(const Account *account)
 {
     BankError error;
@@ -168,7 +162,6 @@ static BankError check_paying_account(const Account *account)
     return check_account_unlocked(account);
 }
 
-/* Takes amount and fee from one account and records the command. */
 static BankError debit_account(BankState *state, Account *account,
                                CommandType command, Kurus amount,
                                CompanyCode company)
@@ -224,7 +217,6 @@ BankError transaction_withdraw(BankState *state, const char *id,
     return BANK_OK;
 }
 
-/* Rank 3 checks. source and target are NULL when the account is unknown. */
 static BankError check_transfer_accounts(const Account *source,
                                          const Account *target)
 {
@@ -286,7 +278,6 @@ BankError transaction_transfer(BankState *state, const char *source_id,
     if (error != BANK_OK) {
         return error;
     }
-    /* Both results are known to be valid before either account changes. */
     error = calculate_new_balance(source->balance, -amount,
                                   calculate_fee(source->plan),
                                   &new_source_balance);

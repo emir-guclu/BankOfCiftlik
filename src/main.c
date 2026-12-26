@@ -12,18 +12,13 @@
 
 #define DATA_DIR       "data/"
 #define LINE_MAX_BYTES 255
-#define LINE_BUF       (LINE_MAX_BYTES + 2)   /* room for a CR and the NUL */
+#define LINE_BUF       (LINE_MAX_BYTES + 2)
 
 #define EXIT_LOGOUT     0
 #define EXIT_INPUT_END  1
 #define EXIT_FILE_ERROR 2
 #define KEEP_RUNNING    (-1)
 
-/* ---------- Console input and output ---------- */
-
-/* Reads one line without its LF or CRLF. Returns false at end of input.
- * A line that is too long or contains a NUL byte becomes an empty string,
- * which every field rejects as malformed (CR-12, CR-13). */
 static bool read_line(char line[LINE_BUF])
 {
     size_t length = 0;
@@ -100,8 +95,6 @@ static void print_error(BankError error)
     puts(error_text(error));
 }
 
-/* ---------- Menu display ---------- */
-
 static void show_banner(void)
 {
     puts("=== Bank of Ciftlik ===");
@@ -151,9 +144,6 @@ static CommandType selection_to_command(const char *input, bool is_admin)
     }
     return parse_command(input);
 }
-
-/* ---------- Command handlers ----------
- * Each handler returns KEEP_RUNNING or the exit status of the program. */
 
 static int handle_end_of_input(BankState *state)
 {
@@ -514,14 +504,14 @@ static int run_command(BankState *state, CommandType command)
     case CMD_CHANGEPLAN:
         return handle_changeplan(state);
     default:
-        print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
+        print_error(ERR_INVALID_COMMAND);
         return KEEP_RUNNING;
     }
 }
 
 int main(void)
 {
-    static BankState state;   /* static: too large for the stack, zeroed */
+    static BankState state;
     char line[LINE_BUF];
     int status = KEEP_RUNNING;
     bool is_admin;
@@ -533,7 +523,6 @@ int main(void)
 
     while (status == KEEP_RUNNING) {
         if (state.session.mode == MODE_NONE) {
-            /* Pre-login menu */
             show_pre_login_menu();
             if (!prompt("Select:", line)) {
                 fflush(stdout);
@@ -549,7 +538,6 @@ int main(void)
                 puts("Invalid selection. Try again.");
             }
         } else {
-            /* Post-login menu */
             is_admin = session_is_admin(&state.session);
             if (is_admin) {
                 show_admin_menu();

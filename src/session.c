@@ -73,7 +73,6 @@ static bool owner_has_active_account(const BankState *state, const char *owner)
     return false;
 }
 
-/* Resets the owner, the mode and every limit total. */
 static void clear_session(BankState *state)
 {
     memset(&state->session, 0, sizeof state->session);
@@ -99,7 +98,7 @@ BankError session_login(BankState *state, SessionMode mode, const char *owner)
     state->deleted_id_count = 0;
     state->session.mode = mode;
     if (mode == MODE_STANDARD) {
-        strcpy(state->session.owner, owner);   /* length checked above */
+        strcpy(state->session.owner, owner);
     }
     return BANK_OK;
 }
