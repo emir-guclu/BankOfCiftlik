@@ -110,14 +110,9 @@ present in the RTM with a test ID. A task counts as *done* only once it has
 passed code review, has passing tests, and is documented in the README/RTM
 (per the team's task-board rule), not merely once it compiles.
 
-## 11. Error Priority (to be finalized with the team, placeholder order)
+## 11. Error Priority (GR-06)
 
-1. Pre-login / wrong-session-state rejection (FR-01)
-2. Malformed input (wrong format)
-3. Role / permission violation (GR applicable to admin vs. standard)
-4. Account-state violation (inactive/disabled/nonexistent/duplicate)
-5. Business-rule violation (balance, session limit)
-
-This order will be confirmed against the shared header/README once all
-three modules are integrated, and is binding for every test that pits two
-rules against each other.
+Finalized in [`error-priority.md`](error-priority.md): session/authorization
+→ input format → account existence/status → session limit → balance range
+after fees. That document is binding for every test that pits two rules
+against each other.
