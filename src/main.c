@@ -1,7 +1,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "account.h"
 #include "bank.h"
+#include "file_io.h"
 #include "session.h"
 
 #define DATA_DIR       "data/"
@@ -152,6 +154,35 @@ static int handle_logout(BankState *state)
     return EXIT_LOGOUT;
 }
 
+static int handle_create(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    char balance_text[LINE_BUF];
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter owner name:", owner)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter initial balance:", balance_text)) {
+        return handle_end_of_input(state);
+    }
+
+    error = account_create(state, id, owner, balance_text);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Created account %s for %s. Plan: SP. Balance: ", id, owner);
+    print_kurus(stdout, state->accounts[state->account_count - 1].balance);
+    puts(" TL.");
+    return KEEP_RUNNING;
+}
+
 static int run_command(BankState *state, CommandType command)
 {
     BankError error = session_check_command(state, command);
@@ -165,8 +196,8 @@ static int run_command(BankState *state, CommandType command)
         return handle_login(state);
     case CMD_LOGOUT:
         return handle_logout(state);
-    /* Add one case per new command here, e.g.
-     * case CMD_DEPOSIT: return handle_deposit(state); */
+    case CMD_CREATE:
+        return handle_create(state);
     default:
         print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
         return KEEP_RUNNING;
