@@ -45,16 +45,6 @@ BankError calculate_new_balance(Kurus balance, Kurus change, Kurus fee,
     return BANK_OK;
 }
 
-Account *find_account(BankState *state, const char *id)
-{
-    for (size_t i = 0; i < state->account_count; i++) {
-        if (strcmp(state->accounts[i].id, id) == 0) {
-            return &state->accounts[i];
-        }
-    }
-    return NULL;
-}
-
 BankError check_account_active(const Account *account)
 {
     if (account->status != STATUS_ACTIVE) {
