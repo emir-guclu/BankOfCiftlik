@@ -1,0 +1,14 @@
+diff --git a/src/session.c b/src/session.c
+index 853d9bd..5897c2f 100644
+--- a/src/session.c
++++ b/src/session.c
+@@ -196,7 +196,8 @@ BankError session_check_paybill_limit(const Session *session, Kurus amount,
+ 
+ void session_add_withdrawal(Session *session, Kurus amount)
+ {
+-    session->limits.withdrawn_total += amount;
++    (void)session;
++    (void)amount;
+ }
+ 
+ void session_add_transfer(Session *session, Kurus amount)
