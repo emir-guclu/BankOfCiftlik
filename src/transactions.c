@@ -3,8 +3,8 @@
 #include <limits.h>
 #include <string.h>
 
-#include "file_io.h"
 #include "session.h"
+#include "validation.h"
 
 Kurus calculate_fee(AccountPlan plan)
 {
@@ -112,6 +112,29 @@ BankError commit_transaction(BankState *state, const Transaction *record,
     return BANK_OK;
 }
 
+/* Format of the initiating account and, for admins, the entered owner. */
+static BankError check_initiator_format(const BankState *state, const char *id,
+                                        const char *owner)
+{
+    if (!is_valid_account_id(id)) {
+        return ERR_INVALID_ACCOUNT_ID;
+    }
+    if (session_is_admin(&state->session) && !is_valid_owner_name(owner)) {
+        return ERR_INVALID_OWNER_NAME;
+    }
+    return BANK_OK;
+}
+
+/* No account can hold more than the maximum balance, so capping keeps the
+ * request rejected and stops the limit sum from overflowing. */
+static Kurus cap_amount(Kurus amount)
+{
+    if (amount > BALANCE_MAX_KURUS) {
+        return BALANCE_MAX_KURUS + 1;
+    }
+    return amount;
+}
+
 /* Rank 1 check. It runs only when its inputs are usable: a malformed id or
  * owner, or an unknown account, leaves *account NULL for the later ranks. */
 static BankError authorize_account(BankState *state, const char *id,
@@ -120,10 +143,7 @@ static BankError authorize_account(BankState *state, const char *id,
     BankError error;
 
     *account = NULL;
-    if (!is_valid_account_id(id)) {
-        return BANK_OK;
-    }
-    if (session_is_admin(&state->session) && !is_valid_owner_name(owner)) {
+    if (check_initiator_format(state, id, owner) != BANK_OK) {
         return BANK_OK;
     }
     error = session_resolve_account(state, id, owner, account);
@@ -145,11 +165,9 @@ BankError transaction_withdraw(BankState *state, const char *id,
     if (error != BANK_OK) {
         return error;
     }
-    if (!is_valid_account_id(id)) {
-        return ERR_INVALID_ACCOUNT_ID;
-    }
-    if (session_is_admin(&state->session) && !is_valid_owner_name(owner)) {
-        return ERR_INVALID_OWNER_NAME;
+    error = check_initiator_format(state, id, owner);
+    if (error != BANK_OK) {
+        return error;
     }
     if (amount <= 0) {
         return ERR_INVALID_AMOUNT;
@@ -165,11 +183,7 @@ BankError transaction_withdraw(BankState *state, const char *id,
     if (error != BANK_OK) {
         return error;
     }
-    /* No account can hold more than the maximum balance, so capping keeps the
-     * request rejected and stops the limit sum from overflowing. */
-    if (amount > BALANCE_MAX_KURUS) {
-        amount = BALANCE_MAX_KURUS + 1;
-    }
+    amount = cap_amount(amount);
     error = session_check_withdrawal_limit(&state->session, amount);
     if (error != BANK_OK) {
         return error;
@@ -189,5 +203,94 @@ BankError transaction_withdraw(BankState *state, const char *id,
         return error;
     }
     session_add_withdrawal(&state->session, amount);
+    return BANK_OK;
+}
+
+/* Rank 3 checks. source and target are NULL when the account is unknown. */
+static BankError check_transfer_accounts(const Account *source,
+                                         const Account *target)
+{
+    BankError error;
+
+    if (source == NULL || target == NULL) {
+        return ERR_ACCOUNT_NOT_FOUND;
+    }
+    error = check_account_active(source);
+    if (error != BANK_OK) {
+        return error;
+    }
+    error = check_account_active(target);
+    if (error != BANK_OK) {
+        return error;
+    }
+    if (source == target) {
+        return ERR_SAME_ACCOUNT;
+    }
+    error = check_account_unlocked(source);
+    if (error != BANK_OK) {
+        return error;
+    }
+    return check_account_unlocked(target);
+}
+
+BankError transaction_transfer(BankState *state, const char *source_id,
+                               const char *owner, const char *target_id,
+                               Kurus amount)
+{
+    Transaction record = {0};
+    Account *source;
+    Account *target;
+    Kurus new_source_balance;
+    Kurus new_target_balance;
+    BankError error;
+
+    error = authorize_account(state, source_id, owner, &source);
+    if (error != BANK_OK) {
+        return error;
+    }
+    error = check_initiator_format(state, source_id, owner);
+    if (error != BANK_OK) {
+        return error;
+    }
+    if (!is_valid_account_id(target_id)) {
+        return ERR_INVALID_ACCOUNT_ID;
+    }
+    if (amount <= 0) {
+        return ERR_INVALID_AMOUNT;
+    }
+    target = find_account(state, target_id);
+    error = check_transfer_accounts(source, target);
+    if (error != BANK_OK) {
+        return error;
+    }
+    amount = cap_amount(amount);
+    error = session_check_transfer_limit(&state->session, amount);
+    if (error != BANK_OK) {
+        return error;
+    }
+    /* Both results are known to be valid before either account changes. */
+    error = calculate_new_balance(source->balance, -amount,
+                                  calculate_fee(source->plan),
+                                  &new_source_balance);
+    if (error != BANK_OK) {
+        return error;
+    }
+    error = calculate_new_balance(target->balance, amount, 0,
+                                  &new_target_balance);
+    if (error != BANK_OK) {
+        return error;
+    }
+
+    record.command = CMD_TRANSFER;
+    strcpy(record.account_id, source->id);
+    strcpy(record.target_id, target->id);
+    record.amount = amount;
+    record.has_amount = true;
+    error = commit_transaction(state, &record, source, new_source_balance,
+                               target, new_target_balance);
+    if (error != BANK_OK) {
+        return error;
+    }
+    session_add_transfer(&state->session, amount);
     return BANK_OK;
 }

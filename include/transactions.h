@@ -25,4 +25,10 @@ BankError commit_transaction(BankState *state, const Transaction *record,
 BankError transaction_withdraw(BankState *state, const char *id,
                                const char *owner, Kurus amount);
 
+/* FR-03. owner belongs to the source account. owner and amount follow the
+ * same rules as in transaction_withdraw. */
+BankError transaction_transfer(BankState *state, const char *source_id,
+                               const char *owner, const char *target_id,
+                               Kurus amount);
+
 #endif
