@@ -177,3 +177,32 @@ BankError account_delete(BankState *state, const char *id, const char *owner)
     record_simple(state, CMD_DELETE, id);
     return BANK_OK;
 }
+
+BankError account_disable(BankState *state, const char *id, const char *owner)
+{
+    Account *account;
+    BankError error;
+
+    if (!is_valid_account_id(id)) {
+        return ERR_INVALID_ACCOUNT_ID;
+    }
+    if (!is_valid_owner_name(owner)) {
+        return ERR_INVALID_OWNER_NAME;
+    }
+
+    error = session_resolve_account(state, id, owner, &account);
+    if (error != BANK_OK) {
+        return error;
+    }
+    if (account->status == STATUS_DISABLED) {
+        return ERR_ACCOUNT_DISABLED;
+    }
+    if (account->created_in_session) {
+        return ERR_NEW_ACCOUNT_LOCKED;
+    }
+
+    account->status = STATUS_DISABLED;
+    account->transaction_count++;
+    record_simple(state, CMD_DISABLE, id);
+    return BANK_OK;
+}

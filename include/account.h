@@ -12,4 +12,6 @@ BankError account_create(BankState *state, const char *id, const char *owner,
 
 BankError account_delete(BankState *state, const char *id, const char *owner);
 
+BankError account_disable(BankState *state, const char *id, const char *owner);
+
 #endif
