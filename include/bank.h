@@ -14,7 +14,7 @@ typedef int64_t Kurus;
 
 #define OWNER_NAME_MIN_LEN   1
 #define OWNER_NAME_MAX_LEN   20
-#define OWNER_NAME_BUF       (OWNER_NAME_MAX_LEN + 1)
+#define OWNER_NAME_BUF       (OWNER_NAME_MAX_LEN * 4 + 1)
 
 #define COMPANY_CODE_LEN     2
 #define COMPANY_CODE_BUF     (COMPANY_CODE_LEN + 1)
