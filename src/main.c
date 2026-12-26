@@ -4,6 +4,7 @@
 
 #include "account.h"
 #include "bank.h"
+#include "deposit.h"
 #include "file_io.h"
 #include "session.h"
 #include "transactions.h"
@@ -357,6 +358,40 @@ static int handle_transfer(BankState *state)
     return KEEP_RUNNING;
 }
 
+static int handle_deposit(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    char amount_text[LINE_BUF];
+    DepositReceipt receipt;
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt_monetary_owner(state, owner)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter amount:", amount_text)) {
+        return handle_end_of_input(state);
+    }
+
+    error = execute_deposit(state, id, owner, amount_text, &receipt);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Deposited ");
+    print_kurus(stdout, receipt.amount);
+    printf(" TL to account %s. Fee: ", receipt.account_id);
+    print_kurus(stdout, receipt.fee);
+    printf(" TL. Balance: ");
+    print_kurus(stdout, receipt.new_balance);
+    puts(" TL.");
+    return KEEP_RUNNING;
+}
+
 static int handle_paybill(BankState *state)
 {
     char id[LINE_BUF];
@@ -416,6 +451,8 @@ static int run_command(BankState *state, CommandType command)
         return handle_transfer(state);
     case CMD_PAYBILL:
         return handle_paybill(state);
+    case CMD_DEPOSIT:
+        return handle_deposit(state);
     case CMD_CREATE:
         return handle_create(state);
     case CMD_DELETE:
