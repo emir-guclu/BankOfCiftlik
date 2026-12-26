@@ -148,3 +148,69 @@ BankError session_resolve_account(BankState *state, const char *id,
     *out = account;
     return BANK_OK;
 }
+
+BankError session_check_withdrawal_limit(const Session *session, Kurus amount)
+{
+    if (session_is_admin(session)) {
+        return BANK_OK;
+    }
+    if (session->limits.withdrawn_total + amount > LIMIT_WITHDRAWAL_KURUS) {
+        return ERR_WITHDRAWAL_LIMIT;
+    }
+    return BANK_OK;
+}
+
+BankError session_check_transfer_limit(const Session *session, Kurus amount)
+{
+    if (session_is_admin(session)) {
+        return BANK_OK;
+    }
+    if (session->limits.transferred_total + amount > LIMIT_TRANSFER_KURUS) {
+        return ERR_TRANSFER_LIMIT;
+    }
+    return BANK_OK;
+}
+
+static Kurus paybill_total(const Session *session, CompanyCode company)
+{
+    if (company == COMPANY_EC) {
+        return session->limits.paybill_ec_total;
+    }
+    if (company == COMPANY_CQ) {
+        return session->limits.paybill_cq_total;
+    }
+    return session->limits.paybill_fi_total;
+}
+
+BankError session_check_paybill_limit(const Session *session, Kurus amount,
+                                       CompanyCode company)
+{
+    if (session_is_admin(session)) {
+        return BANK_OK;
+    }
+    if (paybill_total(session, company) + amount > LIMIT_PAYBILL_KURUS) {
+        return ERR_PAYBILL_LIMIT;
+    }
+    return BANK_OK;
+}
+
+void session_add_withdrawal(Session *session, Kurus amount)
+{
+    session->limits.withdrawn_total += amount;
+}
+
+void session_add_transfer(Session *session, Kurus amount)
+{
+    session->limits.transferred_total += amount;
+}
+
+void session_add_paybill(Session *session, Kurus amount, CompanyCode company)
+{
+    if (company == COMPANY_EC) {
+        session->limits.paybill_ec_total += amount;
+    } else if (company == COMPANY_CQ) {
+        session->limits.paybill_cq_total += amount;
+    } else {
+        session->limits.paybill_fi_total += amount;
+    }
+}

@@ -28,4 +28,13 @@ bool session_is_admin(const Session *session);
 BankError session_resolve_account(BankState *state, const char *id,
                                    const char *entered_owner, Account **out);
 
+BankError session_check_withdrawal_limit(const Session *session, Kurus amount);
+BankError session_check_transfer_limit(const Session *session, Kurus amount);
+BankError session_check_paybill_limit(const Session *session, Kurus amount,
+                                       CompanyCode company);
+
+void session_add_withdrawal(Session *session, Kurus amount);
+void session_add_transfer(Session *session, Kurus amount);
+void session_add_paybill(Session *session, Kurus amount, CompanyCode company);
+
 #endif
