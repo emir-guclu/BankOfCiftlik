@@ -232,8 +232,29 @@ static int handle_disable(BankState *state)
     return KEEP_RUNNING;
 }
 
-/* Asks for the owner name in admin sessions only; a standard session uses
- * its own owner. Returns false at end of input. */
+static int handle_changeplan(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter owner name:", owner)) {
+        return handle_end_of_input(state);
+    }
+
+    error = account_change_plan(state, id, owner);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Changed account %s to plan NP.\n", id);
+    return KEEP_RUNNING;
+}
+
 static bool prompt_monetary_owner(const BankState *state, char owner[LINE_BUF])
 {
     owner[0] = '\0';
@@ -243,9 +264,6 @@ static bool prompt_monetary_owner(const BankState *state, char owner[LINE_BUF])
     return prompt("Enter owner name:", owner);
 }
 
-/* Malformed text becomes 0, which every monetary command rejects as an
- * invalid amount. An amount too large for Kurus becomes the largest one, so
- * it fails the limit or balance check instead. */
 static Kurus amount_from_text(const char *text)
 {
     Kurus amount;
@@ -260,7 +278,6 @@ static Kurus amount_from_text(const char *text)
     return amount;
 }
 
-/* Ends the success line of a monetary command. */
 static void print_fee_and_balance(BankState *state, const char *id)
 {
     const Account *account = find_account(state, id);
@@ -405,6 +422,8 @@ static int run_command(BankState *state, CommandType command)
         return handle_delete(state);
     case CMD_DISABLE:
         return handle_disable(state);
+    case CMD_CHANGEPLAN:
+        return handle_changeplan(state);
     default:
         print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
         return KEEP_RUNNING;
