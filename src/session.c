@@ -25,6 +25,12 @@ CommandType parse_command(const char *line)
     return CMD_UNKNOWN;
 }
 
+static bool is_admin_only_command(CommandType command)
+{
+    return command == CMD_CREATE || command == CMD_DELETE
+        || command == CMD_DISABLE || command == CMD_CHANGEPLAN;
+}
+
 BankError session_check_command(const BankState *state, CommandType command)
 {
     if (state->session.mode == MODE_NONE) {
@@ -33,8 +39,9 @@ BankError session_check_command(const BankState *state, CommandType command)
     if (command == CMD_LOGIN) {
         return ERR_ALREADY_LOGGED_IN;
     }
-    /* TODO (Person 2): admin command in a standard session ->
-     * ERR_UNAUTHORIZED (console-rules 3.2, order 3). */
+    if (state->session.mode == MODE_STANDARD && is_admin_only_command(command)) {
+        return ERR_UNAUTHORIZED;
+    }
     if (command == CMD_UNKNOWN) {
         return ERR_INVALID_COMMAND;
     }
