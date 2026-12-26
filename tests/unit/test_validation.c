@@ -79,6 +79,109 @@ static void test_company_code_invalid(void)
     CHECK(!parse_company_code("", &code));
 }
 
+static void test_parse_amount_command_valid(void)
+{
+    Kurus value = -1;
+    bool overflow = true;
+
+    CHECK(parse_amount("0.01", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("10", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1000);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("10.5", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1050);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("10.50", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1050);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("0010.50", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1050);
+    CHECK(!overflow);
+}
+
+static void test_parse_amount_zero_rules(void)
+{
+    Kurus value = -1;
+    bool overflow = true;
+
+    CHECK(!parse_amount("0", false, &value, &overflow));
+    CHECK(!parse_amount("0.0", false, &value, &overflow));
+    CHECK(!parse_amount("0.00", false, &value, &overflow));
+
+    CHECK(parse_amount("0", true, &value, &overflow));
+    CHECK_EQ_INT(value, 0);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("0.0", true, &value, &overflow));
+    CHECK_EQ_INT(value, 0);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("0.00", true, &value, &overflow));
+    CHECK_EQ_INT(value, 0);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("100000.00", true, &value, &overflow));
+    CHECK_EQ_INT(value, 10000000);
+    CHECK(!overflow);
+}
+
+static void test_parse_amount_invalid_format(void)
+{
+    const char *bad[] = {
+        "10.555",
+        "10.",
+        ".50",
+        "-5",
+        "+5",
+        "abc",
+        "1e3",
+        "10,50",
+        " 10",
+        "10 ",
+        ""
+    };
+    size_t count = sizeof(bad) / sizeof(bad[0]);
+
+    for (size_t i = 0; i < count; i++) {
+        Kurus value = -1;
+        bool overflow = true;
+
+        CHECK(!parse_amount(bad[i], false, &value, &overflow));
+        CHECK(!parse_amount(bad[i], true, &value, &overflow));
+    }
+}
+
+static void test_parse_amount_overflow_and_loops(void)
+{
+    Kurus value = -1;
+    bool overflow = false;
+
+    CHECK(parse_amount("99999999999999999999.99", false, &value, &overflow));
+    CHECK(overflow);
+
+    overflow = false;
+    CHECK(parse_amount("99999999999999999999.99", true, &value, &overflow));
+    CHECK(overflow);
+
+    CHECK(parse_amount("5", false, &value, &overflow));
+    CHECK_EQ_INT(value, 500);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("12", false, &value, &overflow));
+    CHECK_EQ_INT(value, 1200);
+    CHECK(!overflow);
+
+    CHECK(parse_amount("123456.78", false, &value, &overflow));
+    CHECK_EQ_INT(value, 12345678);
+    CHECK(!overflow);
+}
+
 int main(void)
 {
     test_account_id_valid();
@@ -88,6 +191,10 @@ int main(void)
     test_owner_name_invalid_chars_and_utf8();
     test_company_code_valid();
     test_company_code_invalid();
+    test_parse_amount_command_valid();
+    test_parse_amount_zero_rules();
+    test_parse_amount_invalid_format();
+    test_parse_amount_overflow_and_loops();
 
     TEST_SUMMARY();
 }

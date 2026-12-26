@@ -4,10 +4,7 @@
 #include <stdio.h>
 
 #include "bank.h"
-
-/* Input checks shared by the CSV loader and the console commands (GR-01). */
-bool is_valid_account_id(const char *text);
-bool is_valid_owner_name(const char *text);
+#include "validation.h"
 
 /* Prints kurus as TL with two decimals, e.g. 129995 -> 1299.95. */
 void print_kurus(FILE *out, Kurus amount);
