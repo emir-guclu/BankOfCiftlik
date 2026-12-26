@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "file_io.h"
+#include "session.h"
 
 #define SATURATE_LIRA ((int64_t)1000000000000LL)
 
@@ -92,6 +93,18 @@ static void record_create(BankState *state, const char *id, const char *owner,
     entry->company = COMPANY_NONE;
 }
 
+static void record_simple(BankState *state, CommandType command, const char *id)
+{
+    Transaction *entry = &state->transactions[state->transaction_count++];
+
+    entry->command = command;
+    strcpy(entry->account_id, id);
+    entry->target_id[0] = '\0';
+    entry->owner[0] = '\0';
+    entry->has_amount = false;
+    entry->company = COMPANY_NONE;
+}
+
 BankError account_create(BankState *state, const char *id, const char *owner,
                           const char *balance_text)
 {
@@ -130,5 +143,37 @@ BankError account_create(BankState *state, const char *id, const char *owner,
     account->created_in_session = true;
 
     record_create(state, id, owner, balance);
+    return BANK_OK;
+}
+
+BankError account_delete(BankState *state, const char *id, const char *owner)
+{
+    Account *account;
+    BankError error;
+    size_t index;
+
+    if (!is_valid_account_id(id)) {
+        return ERR_INVALID_ACCOUNT_ID;
+    }
+    if (!is_valid_owner_name(owner)) {
+        return ERR_INVALID_OWNER_NAME;
+    }
+
+    error = session_resolve_account(state, id, owner, &account);
+    if (error != BANK_OK) {
+        return error;
+    }
+    if (account->created_in_session) {
+        return ERR_NEW_ACCOUNT_LOCKED;
+    }
+    if (state->deleted_id_count == MAX_DELETED_IDS) {
+        return ERR_CAPACITY_EXCEEDED;
+    }
+
+    strcpy(state->deleted_ids[state->deleted_id_count++], id);
+    index = (size_t)(account - state->accounts);
+    state->accounts[index] = state->accounts[--state->account_count];
+
+    record_simple(state, CMD_DELETE, id);
     return BANK_OK;
 }
