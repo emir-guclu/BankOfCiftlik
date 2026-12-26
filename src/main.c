@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -5,6 +6,8 @@
 #include "bank.h"
 #include "file_io.h"
 #include "session.h"
+#include "transactions.h"
+#include "validation.h"
 
 #define DATA_DIR       "data/"
 #define LINE_MAX_BYTES 255
@@ -229,6 +232,154 @@ static int handle_disable(BankState *state)
     return KEEP_RUNNING;
 }
 
+/* Asks for the owner name in admin sessions only; a standard session uses
+ * its own owner. Returns false at end of input. */
+static bool prompt_monetary_owner(const BankState *state, char owner[LINE_BUF])
+{
+    owner[0] = '\0';
+    if (!session_is_admin(&state->session)) {
+        return true;
+    }
+    return prompt("Enter owner name:", owner);
+}
+
+/* Malformed text becomes 0, which every monetary command rejects as an
+ * invalid amount. An amount too large for Kurus becomes the largest one, so
+ * it fails the limit or balance check instead. */
+static Kurus amount_from_text(const char *text)
+{
+    Kurus amount;
+    bool overflow;
+
+    if (!parse_amount(text, false, &amount, &overflow)) {
+        return 0;
+    }
+    if (overflow) {
+        return INT64_MAX;
+    }
+    return amount;
+}
+
+/* Ends the success line of a monetary command. */
+static void print_fee_and_balance(BankState *state, const char *id)
+{
+    const Account *account = find_account(state, id);
+
+    printf(" Fee: ");
+    print_kurus(stdout, calculate_fee(account->plan));
+    printf(" TL. Balance: ");
+    print_kurus(stdout, account->balance);
+    puts(" TL.");
+}
+
+static int handle_withdrawal(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    char amount_text[LINE_BUF];
+    Kurus amount;
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt_monetary_owner(state, owner)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter amount:", amount_text)) {
+        return handle_end_of_input(state);
+    }
+
+    amount = amount_from_text(amount_text);
+    error = transaction_withdraw(state, id, owner, amount);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Withdrew ");
+    print_kurus(stdout, amount);
+    printf(" TL from account %s.", id);
+    print_fee_and_balance(state, id);
+    return KEEP_RUNNING;
+}
+
+static int handle_transfer(BankState *state)
+{
+    char source_id[LINE_BUF];
+    char owner[LINE_BUF];
+    char target_id[LINE_BUF];
+    char amount_text[LINE_BUF];
+    Kurus amount;
+    BankError error;
+
+    if (!prompt("Enter source account number:", source_id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt_monetary_owner(state, owner)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter target account number:", target_id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter amount:", amount_text)) {
+        return handle_end_of_input(state);
+    }
+
+    amount = amount_from_text(amount_text);
+    error = transaction_transfer(state, source_id, owner, target_id, amount);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Transferred ");
+    print_kurus(stdout, amount);
+    printf(" TL from account %s to account %s.", source_id, target_id);
+    print_fee_and_balance(state, source_id);
+    return KEEP_RUNNING;
+}
+
+static int handle_paybill(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    char company_text[LINE_BUF];
+    char amount_text[LINE_BUF];
+    CompanyCode company = COMPANY_NONE;
+    Kurus amount;
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt_monetary_owner(state, owner)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter company code (EC/CQ/FI):", company_text)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter amount:", amount_text)) {
+        return handle_end_of_input(state);
+    }
+
+    if (!parse_company_code(company_text, &company)) {
+        company = COMPANY_NONE;
+    }
+    amount = amount_from_text(amount_text);
+    error = transaction_paybill(state, id, owner, company, amount);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Paid ");
+    print_kurus(stdout, amount);
+    printf(" TL to %s from account %s.", company_text, id);
+    print_fee_and_balance(state, id);
+    return KEEP_RUNNING;
+}
+
 static int run_command(BankState *state, CommandType command)
 {
     BankError error = session_check_command(state, command);
@@ -242,6 +393,12 @@ static int run_command(BankState *state, CommandType command)
         return handle_login(state);
     case CMD_LOGOUT:
         return handle_logout(state);
+    case CMD_WITHDRAWAL:
+        return handle_withdrawal(state);
+    case CMD_TRANSFER:
+        return handle_transfer(state);
+    case CMD_PAYBILL:
+        return handle_paybill(state);
     case CMD_CREATE:
         return handle_create(state);
     case CMD_DELETE:
