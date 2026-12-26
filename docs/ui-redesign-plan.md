@@ -176,7 +176,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 - [x] 3.1 `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` — `tests/system/test_monetary_commands.py`
 - [x] 3.2 Beklenen ciktilarda menu satirlarini ekle — `tests/system/test_monetary_commands.py`
-- [ ] 3.3 Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir
+- [x] 3.3 Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir
 - [ ] 3.4 Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula
 - [ ] 3.5 Son entegrasyon testi: temiz kopyadan derle + tum testler gec
 
@@ -237,7 +237,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel; 18/18 gecti)
 - [x] 5. [Kisi 2] fuzz_runner.py guncelle + calistir (150 senaryo, 0 hata)
 - [x] 6. [Kisi 2] mutant testlerini tekrar calistir (9/9 killed, %100)
-- [ ] 7. [Kisi 3] regresyon branch'inde test
+- [x] 7. [Kisi 3] regresyon branch'inde test (43/43 sistem testi, 16/16 birim test programi gecti)
 - [ ] 8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol
 
 **Hedef:** 28 Aralik aksami her sey tamamlanmis ve son entegrasyon testi yapilmis olmali.
