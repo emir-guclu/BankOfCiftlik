@@ -1,6 +1,3 @@
-/* Unit tests for transaction_transfer (FR-03, GR-01 to GR-06, FS-02).
- * Expected values are worked out by hand from the project specification and
- * written as literal kurus, not taken from bank.h or from program output. */
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -38,8 +35,6 @@ static void add_account(const char *id, const char *owner, AccountStatus status,
     state.account_count++;
 }
 
-/* Accounts 1 to 3 are the specification's example; 4 and 5 are extra
- * accounts of Ahmet (one active, one disabled). */
 static void reset_state(SessionMode mode, const char *owner)
 {
     memset(&state, 0, sizeof state);
@@ -62,7 +57,6 @@ static void admin_session(void)
     reset_state(MODE_ADMIN, "");
 }
 
-/* The request must fail with the given error and change nothing at all. */
 static void check_rejected(const char *name, const char *source,
                            const char *owner, const char *target, Kurus amount,
                            BankError expected)
@@ -92,7 +86,6 @@ static void test_accepted(void)
     const Transaction *record = &state.transactions[0];
 
     standard_session();
-    /* 1500.00 - 100.00 - 0.05 = 1399.95 and 300.00 + 100.00 = 400.00 */
     check("TC-TR-01 source pays amount and fee, target gets full amount",
           transfer_ok("00001", NULL, "00002", 10000)
           && account_is("00001", 139995, 1) && account_is("00002", 40000, 1));
@@ -251,7 +244,6 @@ static void test_account_state(void)
                    "Mehmet", "00001", 100, ERR_NEW_ACCOUNT_LOCKED);
 }
 
-/* Each request breaks at least two rules; the documented first one wins. */
 static void test_priority(void)
 {
     admin_session();

@@ -1,6 +1,3 @@
-/* Unit tests for transaction_paybill (FR-04, GR-01 to GR-06, FS-02).
- * Expected values are worked out by hand from the project specification and
- * written as literal kurus, not taken from bank.h or from program output. */
 #include <limits.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -38,8 +35,6 @@ static void add_account(const char *id, const char *owner, AccountStatus status,
     state.account_count++;
 }
 
-/* Accounts 1 to 3 are the specification's example; 4 and 5 are extra
- * accounts of Ahmet (one active, one disabled). */
 static void reset_state(SessionMode mode, const char *owner)
 {
     memset(&state, 0, sizeof state);
@@ -62,14 +57,12 @@ static void admin_session(void)
     reset_state(MODE_ADMIN, "");
 }
 
-/* Enough money in 00001 to reach the 2000.00 limit of several companies. */
 static void rich_standard_session(void)
 {
     standard_session();
     state.accounts[0].balance = 1000000;
 }
 
-/* The request must fail with the given error and change nothing at all. */
 static void check_rejected(const char *name, const char *id, const char *owner,
                            CompanyCode company, Kurus amount,
                            BankError expected)
@@ -105,7 +98,6 @@ static void test_accepted(void)
     const Transaction *record = &state.transactions[0];
 
     standard_session();
-    /* 1500.00 - 50.00 - 0.05 = 1449.95 */
     check_accepted("TC-PB-01 EC 50.00", "00001", NULL, COMPANY_EC, 5000,
                    144995, 1);
     check("TC-PB-02 one complete history record",
@@ -241,7 +233,6 @@ static void test_account_state(void)
                    COMPANY_EC, 100, ERR_NEW_ACCOUNT_LOCKED);
 }
 
-/* Each request breaks at least two rules; the documented first one wins. */
 static void test_priority(void)
 {
     admin_session();
@@ -291,7 +282,6 @@ static void test_extremes(void)
                    COMPANY_EC, 100, ERR_CAPACITY_EXCEEDED);
 }
 
-/* Specification section 4.3, all three commands in one session. */
 static void test_specification_session(void)
 {
     standard_session();

@@ -1,5 +1,3 @@
-/* Tests added while reviewing Person 1's modules (deposit.c, file_io.c).
- * docs/review-person1.md explains the findings behind them. */
 #include <limits.h>
 #include <stdio.h>
 #include <string.h>
@@ -86,7 +84,6 @@ static bool file_exists(const char *path)
     return file != NULL;
 }
 
-/* load_accounts accepts counts up to INT_MAX, so a deposit can meet one. */
 static void test_deposit_counter_limit(void)
 {
     BankError error;
@@ -106,8 +103,6 @@ static void test_deposit_counter_limit(void)
           && memcmp(&before, &state, sizeof state) == 0);
 }
 
-/* A folder cannot be replaced by a file, on Windows or elsewhere. It stands for
- * an accounts.csv that another program keeps open. */
 static void test_failed_save_keeps_history(void)
 {
     BankError error;
@@ -159,7 +154,7 @@ static void test_load_capacity(void)
 
 int main(void)
 {
-    MKDIR("tests/tmp");     /* fails harmlessly if it exists */
+    MKDIR("tests/tmp");
     test_deposit_counter_limit();
     test_failed_save_keeps_history();
     test_load_capacity();
