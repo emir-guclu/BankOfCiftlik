@@ -146,43 +146,37 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 **Tahmini sure: 3-4 saat**
 
-| # | Gorev | Dosya | Durum |
-|---|-------|-------|-------|
-| 1.1 | `main.c`'de menu gosterim fonksiyonlari yaz: `show_pre_login_menu()`, `show_standard_menu(owner)`, `show_admin_menu()` | `src/main.c` | [ ] |
-| 1.2 | `main()` dongusunu yeniden yaz: pre-login menu -> login -> post-login menu -> numara ile komut secimi | `src/main.c` | [ ] |
-| 1.3 | Numara -> CommandType esleme fonksiyonu yaz: `command_from_selection(char *input, bool is_admin)` | `src/main.c` | [ ] |
-| 1.4 | `0` secimi ile temiz cikis (login oncesi exit 0, login sonrasi logout) | `src/main.c` | [ ] |
-| 1.5 | Gecersiz secim mesaji: "Invalid selection. Try again." | `src/main.c` | [ ] |
-| 1.6 | `test_deposit_cli.py` guncelle: girdi satirlarinda `deposit` -> `4`, beklenen ciktida menu satirlari ekle | `tests/system/test_deposit_cli.py` | [ ] |
-| 1.7 | `console-rules.md` guncelle: CR-05, CR-06 kurallarini yeni menu formatina uyarla, menu formati dokumante et | `docs/console-rules.md` | [ ] |
-| 1.8 | Derleme + birim testler (595 kontrol) + deposit sistem testleri gectigini dogrula | - | [ ] |
+- [x] 1.1 `main.c`'de menu gosterim fonksiyonlari yaz: `show_pre_login_menu()`, `show_standard_menu(owner)`, `show_admin_menu()` — `src/main.c`
+- [x] 1.2 `main()` dongusunu yeniden yaz: pre-login menu -> login -> post-login menu -> numara ile komut secimi — `src/main.c`
+- [x] 1.3 Numara -> CommandType esleme fonksiyonu yaz: `selection_to_command(input, is_admin)` — `src/main.c`
+- [x] 1.4 `0` secimi ile temiz cikis (login oncesi exit 0, login sonrasi logout) — `src/main.c`
+- [x] 1.5 Gecersiz secim mesaji: "Invalid selection. Try again." — `src/main.c`
+- [ ] 1.6 `test_deposit_cli.py` guncelle: girdi satirlarinda `deposit` -> `4`, beklenen ciktida menu satirlari ekle — `tests/system/test_deposit_cli.py`
+- [ ] 1.7 `console-rules.md` guncelle: CR-05, CR-06 kurallarini yeni menu formatina uyarla, menu formati dokumante et — `docs/console-rules.md`
+- [x] 1.8 Derleme (0 uyari) + birim testler (705/705 kontrol gecti) dogrulandi
 
-**Not:** `parse_command` fonksiyonu eskisi gibi komut adlarini da kabul etmeye devam edebilir (geriye uyumluluk). Menu sadece numara gosterir ama kullanici isim de yazabilir. Bu sekilde birim testlerde degisiklik minimuma iner.
+**Not:** `parse_command` fonksiyonu eskisi gibi komut adlarini da kabul etmeye devam ediyor (geriye uyumluluk). Menu sadece numara gosterir ama kullanici isim de yazabilir. Bu sekilde birim testlerde degisiklik minimuma iner.
 
 ### Kisi 2 - Session/Account Testleri + Fuzz
 
 **Tahmini sure: 3-4 saat**
 
-| # | Gorev | Dosya | Durum |
-|---|-------|-------|-------|
-| 2.1 | `parse_command`'a numara destegi ekle: "1"-"8" -> ilgili CommandType | `src/session.c` | [ ] |
-| 2.2 | `test_session.c`'de `parse_command` icin numara girdi testleri ekle | `tests/unit/test_session.c` | [ ] |
-| 2.3 | `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat | `tests/fuzz/fuzz_runner.py` | [ ] |
-| 2.4 | Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle | `tests/fuzz/fuzz_runner.py`, `docs/fuzz-report.md` | [ ] |
-| 2.5 | Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) | `scripts/run_mutants.py` | [ ] |
-| 2.6 | `README.md` konsol kullanim ornegini guncelle | `README.md` | [ ] |
+- [ ] 2.1 `parse_command`'a numara destegi ekle: "1"-"8" -> ilgili CommandType — `src/session.c`
+- [ ] 2.2 `test_session.c`'de `parse_command` icin numara girdi testleri ekle — `tests/unit/test_session.c`
+- [ ] 2.3 `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat — `tests/fuzz/fuzz_runner.py`
+- [ ] 2.4 Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle
+- [ ] 2.5 Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) — `scripts/run_mutants.py`
+- [ ] 2.6 `README.md` konsol kullanim ornegini guncelle — `README.md`
 
 ### Kisi 3 - Monetary Sistem Testleri + Regresyon
 
 **Tahmini sure: 3-4 saat**
 
-| # | Gorev | Dosya | Durum |
-|---|-------|-------|-------|
-| 3.1 | `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` | `tests/system/test_monetary_commands.py` | [ ] |
-| 3.2 | Beklenen ciktilarda menu satirlarini ekle | `tests/system/test_monetary_commands.py` | [ ] |
-| 3.3 | Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir | - | [ ] |
-| 3.4 | Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula | - | [ ] |
-| 3.5 | Son entegrasyon testi: temiz kopyadan derle + tum testler gec | - | [ ] |
+- [ ] 3.1 `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` — `tests/system/test_monetary_commands.py`
+- [ ] 3.2 Beklenen ciktilarda menu satirlarini ekle — `tests/system/test_monetary_commands.py`
+- [ ] 3.3 Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir
+- [ ] 3.4 Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula
+- [ ] 3.5 Son entegrasyon testi: temiz kopyadan derle + tum testler gec
 
 ---
 
@@ -235,15 +229,13 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 ## 8. Calisma Sirasi
 
-```
-1. [Kisi 1] main.c'yi degistir, derle, mevcut birim testlerin gectigini dogrula
-2. [Kisi 2] parse_command'a numara destegi ekle (paralel calismaya baslayabilir)
-3. [Kisi 1] test_deposit_cli.py guncelle + calistir
-4. [Kisi 3] test_monetary_commands.py guncelle + calistir  (3 ve 4 paralel)
-5. [Kisi 2] fuzz_runner.py guncelle + calistir
-6. [Kisi 2] mutant testlerini tekrar calistir
-7. [Kisi 3] regresyon branch'inde test
-8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol
-```
+- [x] 1. [Kisi 1] main.c'yi degistir, derle, mevcut birim testlerin gectigini dogrula
+- [ ] 2. [Kisi 2] parse_command'a numara destegi ekle (paralel calismaya baslayabilir)
+- [ ] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir
+- [ ] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel)
+- [ ] 5. [Kisi 2] fuzz_runner.py guncelle + calistir
+- [ ] 6. [Kisi 2] mutant testlerini tekrar calistir
+- [ ] 7. [Kisi 3] regresyon branch'inde test
+- [ ] 8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol
 
 **Hedef:** 28 Aralik aksami her sey tamamlanmis ve son entegrasyon testi yapilmis olmali.

@@ -100,6 +100,58 @@ static void print_error(BankError error)
     puts(error_text(error));
 }
 
+/* ---------- Menu display ---------- */
+
+static void show_banner(void)
+{
+    puts("=== Bank of Ciftlik ===");
+    puts("");
+}
+
+static void show_pre_login_menu(void)
+{
+    puts("[1] Login");
+    puts("[0] Exit");
+}
+
+static void show_standard_menu(const char *owner)
+{
+    printf("--- %s's Menu ---\n", owner);
+    puts("[1] Withdrawal");
+    puts("[2] Transfer");
+    puts("[3] Pay Bill");
+    puts("[4] Deposit");
+    puts("[0] Logout");
+}
+
+static void show_admin_menu(void)
+{
+    puts("--- Admin Menu ---");
+    puts("[1] Withdrawal    [5] Create Account");
+    puts("[2] Transfer      [6] Delete Account");
+    puts("[3] Pay Bill      [7] Disable Account");
+    puts("[4] Deposit       [8] Change Plan");
+    puts("[0] Logout");
+}
+
+static CommandType selection_to_command(const char *input, bool is_admin)
+{
+    if (input[0] != '\0' && input[1] == '\0') {
+        switch (input[0]) {
+        case '0': return CMD_LOGOUT;
+        case '1': return CMD_WITHDRAWAL;
+        case '2': return CMD_TRANSFER;
+        case '3': return CMD_PAYBILL;
+        case '4': return CMD_DEPOSIT;
+        case '5': return is_admin ? CMD_CREATE     : CMD_UNKNOWN;
+        case '6': return is_admin ? CMD_DELETE      : CMD_UNKNOWN;
+        case '7': return is_admin ? CMD_DISABLE     : CMD_UNKNOWN;
+        case '8': return is_admin ? CMD_CHANGEPLAN  : CMD_UNKNOWN;
+        }
+    }
+    return parse_command(input);
+}
+
 /* ---------- Command handlers ----------
  * Each handler returns KEEP_RUNNING or the exit status of the program. */
 
@@ -472,15 +524,44 @@ int main(void)
     static BankState state;   /* static: too large for the stack, zeroed */
     char line[LINE_BUF];
     int status = KEEP_RUNNING;
+    bool is_admin;
 
     strcpy(state.accounts_path, DATA_DIR DEFAULT_ACCOUNTS_FILE);
     strcpy(state.transactions_path, DATA_DIR DEFAULT_TRANSACTIONS_FILE);
 
+    show_banner();
+
     while (status == KEEP_RUNNING) {
-        if (prompt("Enter command:", line)) {
-            status = run_command(&state, parse_command(line));
+        if (state.session.mode == MODE_NONE) {
+            /* Pre-login menu */
+            show_pre_login_menu();
+            if (!prompt("Select:", line)) {
+                fflush(stdout);
+                return EXIT_LOGOUT;
+            }
+            if (strcmp(line, "0") == 0) {
+                fflush(stdout);
+                return EXIT_LOGOUT;
+            }
+            if (strcmp(line, "1") == 0 || strcmp(line, "login") == 0) {
+                status = run_command(&state, CMD_LOGIN);
+            } else {
+                puts("Invalid selection. Try again.");
+            }
         } else {
-            status = handle_end_of_input(&state);
+            /* Post-login menu */
+            is_admin = session_is_admin(&state.session);
+            if (is_admin) {
+                show_admin_menu();
+            } else {
+                show_standard_menu(state.session.owner);
+            }
+            if (!prompt("Select:", line)) {
+                status = handle_end_of_input(&state);
+            } else {
+                CommandType cmd = selection_to_command(line, is_admin);
+                status = run_command(&state, cmd);
+            }
         }
     }
     fflush(stdout);
