@@ -1,5 +1,6 @@
 import argparse
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -111,8 +112,56 @@ BAD_COMMANDS = [
     "Z" * 300,
 ]
 
+COMMAND_NUMBER = {
+    "withdrawal": "1",
+    "transfer": "2",
+    "paybill": "3",
+    "deposit": "4",
+    "create": "5",
+    "delete": "6",
+    "disable": "7",
+    "changeplan": "8",
+}
+
+
+def to_selection(cmd):
+    """Sends the menu number for a real command, the literal text otherwise
+    (BAD_COMMANDS entries stay literal to keep testing name-based input)."""
+    return COMMAND_NUMBER.get(cmd, cmd)
+
+
+MENU_CHROME = {
+    "=== Bank of Ciftlik ===",
+    "",
+    "[1] Login",
+    "[0] Exit",
+    "[1] Withdrawal",
+    "[2] Transfer",
+    "[3] Pay Bill",
+    "[4] Deposit",
+    "[0] Logout",
+    "--- Admin Menu ---",
+    "[1] Withdrawal    [5] Create Account",
+    "[2] Transfer      [6] Delete Account",
+    "[3] Pay Bill      [7] Disable Account",
+    "[4] Deposit       [8] Change Plan",
+    "Select:",
+    "Invalid selection. Try again.",
+}
+
+STANDARD_MENU_HEADER_RE = re.compile(r"^--- .+'s Menu ---$")
+
+
+def is_allowed_line(line):
+    if line in PROMPTS or line.startswith("OK: ") or line.startswith("ERROR ["):
+        return True
+    if line in MENU_CHROME:
+        return True
+    return bool(STANDARD_MENU_HEADER_RE.match(line))
+
+
 PROMPTS = {
-    "Enter command:",
+    "Select:",
     "Enter role (standard/admin):",
     "Enter owner name:",
     "Enter account number:",
@@ -421,22 +470,22 @@ def run_scenario(rng, exe_path, scenario_index):
             stdin_lines.append(bad)
         for _ in range(rng.randint(0, 2)):
             bad_role = rng.choice(["Admin", "root", "", "standard "])
-            stdin_lines.extend(["login", bad_role])
+            stdin_lines.extend(["1", bad_role])
         if rng.random() < 0.5:
             expect_eof = True
         else:
-            stdin_lines.extend(["login", "admin", "logout"])
+            stdin_lines.extend(["1", "admin", "0"])
     elif mode == 1:
         kind = "eof-mid-command"
         expect_eof = True
         role = rng.choice(["standard", "admin"])
         owner = rng.choice(active_owners)
-        stdin_lines.append("login")
+        stdin_lines.append("1")
         stdin_lines.append(role)
         if role == "standard":
             stdin_lines.append(owner)
         cmd, args = build_command_step(rng, role, owner if role == "standard" else None, accounts)
-        stdin_lines.append(cmd)
+        stdin_lines.append(to_selection(cmd))
         if args:
             cut = rng.randint(0, len(args) - 1)
             stdin_lines.extend(args[:cut])
@@ -444,28 +493,28 @@ def run_scenario(rng, exe_path, scenario_index):
         kind = "rejection-only"
         role = rng.choice(["standard", "admin"])
         owner = rng.choice(active_owners)
-        stdin_lines.extend(["login", role])
+        stdin_lines.extend(["1", role])
         if role == "standard":
             stdin_lines.append(owner)
         for _ in range(rng.randint(2, 6)):
             cmd, args = build_command_step(rng, role, owner if role == "standard" else None, accounts, only_bad=True)
             steps.append((cmd, args, role))
-            stdin_lines.append(cmd)
+            stdin_lines.append(to_selection(cmd))
             stdin_lines.extend(args)
-        stdin_lines.append("logout")
+        stdin_lines.append("0")
     else:
         kind = "standard-mixed" if mode == 3 else "admin-mixed"
         role = "standard" if mode == 3 else "admin"
         owner = rng.choice(active_owners)
-        stdin_lines.extend(["login", role])
+        stdin_lines.extend(["1", role])
         if role == "standard":
             stdin_lines.append(owner)
         for _ in range(rng.randint(3, 8)):
             cmd, args = build_command_step(rng, role, owner if role == "standard" else None, accounts, only_bad=False)
             steps.append((cmd, args, role))
-            stdin_lines.append(cmd)
+            stdin_lines.append(to_selection(cmd))
             stdin_lines.extend(args)
-        stdin_lines.append("logout")
+        stdin_lines.append("0")
 
     stats = {
         "kind": kind,
@@ -506,13 +555,14 @@ def run_scenario(rng, exe_path, scenario_index):
         messages = extract_messages(out_lines)
 
         for line in out_lines:
-            if line not in PROMPTS and not line.startswith("OK: ") and not line.startswith("ERROR ["):
+            if not is_allowed_line(line):
                 stats["error"] = f"unexpected output line: {line!r}"
                 return stats
 
         if expect_eof:
-            if exit_code != 1:
-                stats["error"] = f"expected exit code 1 on EOF, got {exit_code}"
+            expected_exit = 0 if kind == "prelogin-and-eof" else 1
+            if exit_code != expected_exit:
+                stats["error"] = f"expected exit code {expected_exit} on EOF, got {exit_code}"
                 return stats
             if acc_path.read_bytes() != initial_csv.encode("utf-8"):
                 stats["error"] = "GR-06 violation: accounts.csv modified after EOF abort"
@@ -531,7 +581,9 @@ def run_scenario(rng, exe_path, scenario_index):
             return stats
 
         if kind == "prelogin-and-eof":
-            stats["requests"] = len(messages) - 2
+            invalid_selection_count = out_lines.count("Invalid selection. Try again.")
+            login_failure_count = len(messages) - 2
+            stats["requests"] = invalid_selection_count + login_failure_count
             stats["rejected"] = stats["requests"]
             actual_acc = acc_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
             actual_tx = tx_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
@@ -612,7 +664,8 @@ def write_report(report_path, seed, exe_path, total_scenarios, total_requests, t
         "- Exit code restricted to `0`, `1`, or `2` (no crashes or abnormal termination).",
         "- Empty `stderr` and valid prompt/message line structure on every run.",
         "- Timeout guard (`10s` per scenario) to detect hangs or infinite loops.",
-        "- Byte-for-byte CSV preservation after EOF aborts (`exit 1`).",
+        "- Byte-for-byte CSV preservation after EOF (`exit 1` mid-session abort, "
+        "`exit 0` clean exit at the pre-login menu).",
         "- `GR-06` invariance via a Python shadow model confirming rejected requests never alter balances, plans, statuses, counters, or `transactions.csv`.",
         "",
         "## Reproduction",

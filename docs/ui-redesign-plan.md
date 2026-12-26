@@ -165,8 +165,8 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
       **Atlandi (geregi yok):** `main.c`'deki `selection_to_command` (gorev 1.3, Kisi 1) numara->CommandType eslemesini admin-farkinda sekilde zaten yapiyor ve `parse_command`'i yalnizca isim yazilirsa (geriye uyumluluk) cagiriyor. `parse_command`'a ayrica numara eklemek hic calismayacak olu kod olurdu (main.c tek haneli girdiyi `parse_command`'a hic ulastirmiyor). Karar: `parse_command` isim-bazli kalsin.
 - [x] 2.2 `test_session.c`'de `parse_command` icin numara girdi testleri ekle — `tests/unit/test_session.c`
       **Uyarlandi:** Numara->komut eslemesi `main.c`'de `static` oldugu icin birim testle dogrudan erisilemiyor; onun yerine `tests/system/test_menu_navigation.py` eklendi (gercek binary'yi numarali secimlerle calistirip standart/admin menu yonlendirmesini, gecersiz secim mesajini ve EOF davranisini dogruluyor).
-- [ ] 2.3 `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat — `tests/fuzz/fuzz_runner.py`
-- [ ] 2.4 Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle
+- [x] 2.3 `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat — `tests/fuzz/fuzz_runner.py` (banner/menu/`Select:`/`Invalid selection` satirlarini tanıyan `is_allowed_line()`, gercek komutlar artik numarayla gonderiliyor, `BAD_COMMANDS` hala isimle; ayrica gercek bir bulgu: login-oncesi EOF artik exit 0 (plan 2.7'ye gore dogru), `eof-mid-command` (oturum varken EOF) hala exit 1 — eski runner hepsini exit 1 bekliyordu, duzeltildi)
+- [x] 2.4 Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle (150 senaryo / 507 istek / 44 kabul / 463 ret / 0 hata — Kisi 1'in raporundaki sayilarla birebir ayni; ek olarak 300 senaryoluk farkli bir tohumla (777) da 0 hata dogrulandi)
 - [x] 2.5 Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) — `scripts/run_mutants.py` (menu degisikliginden sonra da 9/9 killed, skor %100, `mutants/results.md` guncellendi)
 - [x] 2.6 `README.md` konsol kullanim ornegini guncelle — `README.md` (yanlis olan "No banner, menu..." cumlesi duzeltildi; gercek binary'den alinan tam ornek oturum ve numara-komut tablosu eklendi)
 
@@ -235,8 +235,8 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 2. [Kisi 2] parse_command'a numara destegi (gereksiz bulundu, bkz. 2.1/2.2 notlari; yerine test_menu_navigation.py yazildi, 12/12 gecti)
 - [x] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir (13/13 gecti)
 - [x] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel; 18/18 gecti)
-- [ ] 5. [Kisi 2] fuzz_runner.py guncelle + calistir
-- [ ] 6. [Kisi 2] mutant testlerini tekrar calistir
+- [x] 5. [Kisi 2] fuzz_runner.py guncelle + calistir (150 senaryo, 0 hata)
+- [x] 6. [Kisi 2] mutant testlerini tekrar calistir (9/9 killed, %100)
 - [ ] 7. [Kisi 3] regresyon branch'inde test
 - [ ] 8. [Hep birlikte] temiz kopyadan derle + tum testler + son kontrol
 

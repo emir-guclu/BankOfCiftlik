@@ -4,7 +4,7 @@
 
 - **Seed:** `20261226`
 - **Generator:** `Python random.Random`
-- **Executable:** `build/bank.exe`
+- **Executable:** `build/bank`
 - **Total scenarios:** 150
 - **Total requests evaluated:** 507
 - **Accepted requests:** 44
@@ -26,7 +26,7 @@
 - Exit code restricted to `0`, `1`, or `2` (no crashes or abnormal termination).
 - Empty `stderr` and valid prompt/message line structure on every run.
 - Timeout guard (`10s` per scenario) to detect hangs or infinite loops.
-- Byte-for-byte CSV preservation after EOF aborts (`exit 1`).
+- Byte-for-byte CSV preservation after EOF (`exit 1` mid-session abort, `exit 0` clean exit at the pre-login menu).
 - `GR-06` invariance via a Python shadow model confirming rejected requests never alter balances, plans, statuses, counters, or `transactions.csv`.
 
 ## Reproduction
