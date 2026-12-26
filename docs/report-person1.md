@@ -52,7 +52,7 @@ Aynı özgün taban kod üzerinde (`10a9076`) tek değişiklikli 3 mutant oluşt
 |---|---|---|---|---|
 | `P1-V1` | Değer | `OWNER_NAME_MAX_LEN`: `20 -> 21` | `test_validation.c:36` (1 kontrol) | Öldürüldü |
 | `P1-D1` | Karar | `is_valid_account_id`: `len != ACCOUNT_ID_LEN` -> `len < ACCOUNT_ID_LEN` | `test_validation.c:17, 19, 21` (3 kontrol, `"000009"` dahil) | Öldürüldü |
-| `P1-S1` | Deyim | `check_deposit_balance`: ücret düşme (`- fee`) kaldırıldı | `test_deposit.c` (10 kontrol) + `test_deposit_cli.py` (6 test) | Öldürüldü |
+| `P1-S1` | Deyim | `check_deposit_balance`: `*out_balance = balance + amount - fee;` satırı silindi | `test_deposit.c` + `test_deposit_cli.py` | Öldürüldü |
 
 - **Kişi 1 mutasyon skoru:** `3` geçerli, `0` eşdeğer, `3` öldürüldü (**%100.0**).
 - **Ekip geneli:** `9` geçerli, `0` eşdeğer, `9` öldürüldü (**%100.0**).

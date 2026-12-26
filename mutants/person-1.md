@@ -16,7 +16,7 @@ statement mutation. Each patch is one change made to the same original program.
 |---|---|---|---|---|
 | [P1-V1](P1-V1.patch) | Value | `OWNER_NAME_MAX_LEN`, `include/bank.h` | `#define OWNER_NAME_MAX_LEN   20` | `#define OWNER_NAME_MAX_LEN   21` |
 | [P1-D1](P1-D1.patch) | Decision | `is_valid_account_id`, `src/validation.c` | `if (len != ACCOUNT_ID_LEN) {` | `if (len < ACCOUNT_ID_LEN) {` |
-| [P1-S1](P1-S1.patch) | Statement | `check_deposit_balance`, `src/deposit.c` | `*out_balance = balance + amount - fee;` | `*out_balance = balance + amount;` |
+| [P1-S1](P1-S1.patch) | Statement | `check_deposit_balance`, `src/deposit.c` | `*out_balance = balance + amount - fee;` | removed |
 
 ## Predicted and actual results
 
@@ -26,7 +26,7 @@ The predicted tests were chosen from the requirements before the mutants ran.
 |---|---|---|---|
 | P1-V1 | `test_validation.c` (21-character owner name check) | `test_validation.c:36` (1 check) | Killed |
 | P1-D1 | `test_validation.c` (6-digit account ID checks, including `"000009"`) | `test_validation.c:17`, `19`, `21` (3 checks) | Killed |
-| P1-S1 | `test_deposit.c` and `test_deposit_cli.py` (post-deposit balance checks) | 10 checks in `test_deposit.c` and 6 tests in `test_deposit_cli.py` (16 checks) | Killed |
+| P1-S1 | `test_deposit.c` and `test_deposit_cli.py` (post-deposit balance checks) | 6 checks in `test_deposit.c` and 4 tests in `test_deposit_cli.py` (10 checks) | Killed |
 
 ## Observable differences
 
@@ -34,7 +34,7 @@ The predicted tests were chosen from the requirements before the mutants ran.
 |---|---|---|---|---|
 | P1-V1 | GR-01 | Validate 21-character owner name `"ABCDEFGHIJKLMNOPQRSTU"` | Rejected (`false`) | Accepted (`true`), violating the 20-character maximum |
 | P1-D1 | GR-01 | Validate 6-digit account IDs `"000001"`, `"000009"` and `"00001 "` | Rejected (`false`) | Accepted (`true`), because only the first 5 characters are checked after `len < 5` |
-| P1-S1 | FR-05, GR-03 | Admin deposits `25.50` TL to SP account `00001` with balance `1500.00` TL | `OK: Deposited 25.50 TL to account 00001. Fee: 0.05 TL. Balance: 1525.45 TL.` | `OK: Deposited 25.50 TL to account 00001. Fee: 0.05 TL. Balance: 1525.50 TL.` |
+| P1-S1 | FR-05, GR-03 | Admin deposits `25.50` TL to SP account `00001` with balance `1500.00` TL | `OK: Deposited 25.50 TL to account 00001. Fee: 0.05 TL. Balance: 1525.45 TL.` | `OK: Deposited 25.50 TL to account 00001. Fee: 0.05 TL. Balance: 0.00 TL.` |
 
 Each difference breaks a stated requirement for a permitted input, so none of
 the three mutants is equivalent.
