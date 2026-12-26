@@ -1,0 +1,194 @@
+#include <stdio.h>
+#include <string.h>
+
+#include "bank.h"
+#include "session.h"
+
+#define DATA_DIR       "data/"
+#define LINE_MAX_BYTES 255
+#define LINE_BUF       (LINE_MAX_BYTES + 2)   /* room for a CR and the NUL */
+
+#define EXIT_LOGOUT     0
+#define EXIT_INPUT_END  1
+#define EXIT_FILE_ERROR 2
+#define KEEP_RUNNING    (-1)
+
+/* ---------- Console input and output ---------- */
+
+/* Reads one line without its LF or CRLF. Returns false at end of input.
+ * A line that is too long or contains a NUL byte becomes an empty string,
+ * which every field rejects as malformed (CR-12, CR-13). */
+static bool read_line(char line[LINE_BUF])
+{
+    size_t length = 0;
+    bool malformed = false;
+    int c = getchar();
+
+    if (c == EOF) {
+        return false;
+    }
+    while (c != EOF && c != '\n') {
+        if (c == '\0' || length == LINE_BUF - 1) {
+            malformed = true;
+        } else {
+            line[length++] = (char)c;
+        }
+        c = getchar();
+    }
+    if (c == '\n' && length > 0 && line[length - 1] == '\r') {
+        length--;
+    }
+    if (malformed || length > LINE_MAX_BYTES) {
+        length = 0;
+    }
+    line[length] = '\0';
+    return true;
+}
+
+static bool prompt(const char *text, char line[LINE_BUF])
+{
+    puts(text);
+    fflush(stdout);
+    return read_line(line);
+}
+
+static const char *error_text(BankError error)
+{
+#define ERROR_CASE(code, text) case code: return "ERROR [" #code "]: " text
+    switch (error) {
+    ERROR_CASE(ERR_NO_SESSION, "No active session. Log in first.");
+    ERROR_CASE(ERR_ALREADY_LOGGED_IN, "A session is already active.");
+    ERROR_CASE(ERR_LOGIN_FAILED, "Login failed. Check the role and owner name.");
+    ERROR_CASE(ERR_UNAUTHORIZED, "You are not authorized to perform this operation.");
+    ERROR_CASE(ERR_OWNER_MISMATCH, "Owner name does not match the account.");
+    ERROR_CASE(ERR_INVALID_COMMAND, "Unknown or malformed command.");
+    ERROR_CASE(ERR_INVALID_ACCOUNT_ID, "Invalid account number. Use five digits from 00001 to 99999.");
+    ERROR_CASE(ERR_INVALID_OWNER_NAME, "Invalid owner name. Use 1-20 characters, not all spaces, without commas or double quotes.");
+    ERROR_CASE(ERR_INVALID_AMOUNT, "Invalid amount. Use digits with at most two decimals. Monetary commands require a positive amount.");
+    ERROR_CASE(ERR_INVALID_COMPANY, "Invalid company code. Use EC, CQ or FI.");
+    ERROR_CASE(ERR_ACCOUNT_NOT_FOUND, "Account not found.");
+    ERROR_CASE(ERR_ACCOUNT_DISABLED, "Account is disabled.");
+    ERROR_CASE(ERR_DUPLICATE_ACCOUNT, "Account number already exists.");
+    ERROR_CASE(ERR_SAME_ACCOUNT, "Source and target accounts must be different.");
+    ERROR_CASE(ERR_NEW_ACCOUNT_LOCKED, "Account was created in this session and is locked until the next session.");
+    ERROR_CASE(ERR_DELETED_ID_REUSED, "Account number was deleted in this session and cannot be reused.");
+    ERROR_CASE(ERR_ALREADY_NP, "Account is already on plan NP.");
+    ERROR_CASE(ERR_WITHDRAWAL_LIMIT, "Session withdrawal limit of 500.00 TL would be exceeded.");
+    ERROR_CASE(ERR_TRANSFER_LIMIT, "Session transfer limit of 1000.00 TL would be exceeded.");
+    ERROR_CASE(ERR_PAYBILL_LIMIT, "Session bill payment limit of 2000.00 TL for this company would be exceeded.");
+    ERROR_CASE(ERR_INSUFFICIENT_FUNDS, "Insufficient balance after amount and fee.");
+    ERROR_CASE(ERR_BALANCE_OVERFLOW, "Resulting balance would exceed 99999.99 TL.");
+    ERROR_CASE(ERR_FILE_MISSING, "Accounts file is missing or cannot be opened.");
+    ERROR_CASE(ERR_FILE_CORRUPT, "Accounts file contains an unreadable record.");
+    ERROR_CASE(ERR_FILE_WRITE, "Session files could not be saved.");
+    ERROR_CASE(ERR_CAPACITY_EXCEEDED, "Program capacity exceeded.");
+    ERROR_CASE(ERR_EOF_ABORT, "Input ended before logout. Changes discarded; files not modified.");
+    case BANK_OK: break;
+    }
+#undef ERROR_CASE
+    return "";
+}
+
+static void print_error(BankError error)
+{
+    puts(error_text(error));
+}
+
+/* ---------- Command handlers ----------
+ * Each handler returns KEEP_RUNNING or the exit status of the program. */
+
+static int handle_end_of_input(BankState *state)
+{
+    print_error(session_abort(state));
+    return EXIT_INPUT_END;
+}
+
+static int handle_login(BankState *state)
+{
+    char role[LINE_BUF];
+    char owner[LINE_BUF] = "";
+    SessionMode mode;
+    BankError error;
+
+    if (!prompt("Enter role (standard/admin):", role)) {
+        return handle_end_of_input(state);
+    }
+    error = session_parse_role(role, &mode);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+    if (mode == MODE_STANDARD && !prompt("Enter owner name:", owner)) {
+        return handle_end_of_input(state);
+    }
+
+    error = session_login(state, mode, owner);
+    if (error != BANK_OK) {
+        print_error(error);
+        if (error == ERR_FILE_MISSING || error == ERR_FILE_CORRUPT
+            || error == ERR_CAPACITY_EXCEEDED) {
+            return EXIT_FILE_ERROR;
+        }
+        return KEEP_RUNNING;
+    }
+
+    if (mode == MODE_ADMIN) {
+        puts("OK: Logged in as administrator.");
+    } else {
+        printf("OK: Logged in as standard user %s.\n", state->session.owner);
+    }
+    return KEEP_RUNNING;
+}
+
+static int handle_logout(BankState *state)
+{
+    BankError error = session_logout(state);
+
+    if (error != BANK_OK) {
+        print_error(error);
+        return EXIT_FILE_ERROR;
+    }
+    puts("OK: Logged out. Files saved.");
+    return EXIT_LOGOUT;
+}
+
+static int run_command(BankState *state, CommandType command)
+{
+    BankError error = session_check_command(state, command);
+
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+    switch (command) {
+    case CMD_LOGIN:
+        return handle_login(state);
+    case CMD_LOGOUT:
+        return handle_logout(state);
+    /* Add one case per new command here, e.g.
+     * case CMD_DEPOSIT: return handle_deposit(state); */
+    default:
+        print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
+        return KEEP_RUNNING;
+    }
+}
+
+int main(void)
+{
+    static BankState state;   /* static: too large for the stack, zeroed */
+    char line[LINE_BUF];
+    int status = KEEP_RUNNING;
+
+    strcpy(state.accounts_path, DATA_DIR DEFAULT_ACCOUNTS_FILE);
+    strcpy(state.transactions_path, DATA_DIR DEFAULT_TRANSACTIONS_FILE);
+
+    while (status == KEEP_RUNNING) {
+        if (prompt("Enter command:", line)) {
+            status = run_command(&state, parse_command(line));
+        } else {
+            status = handle_end_of_input(&state);
+        }
+    }
+    fflush(stdout);
+    return status;
+}
