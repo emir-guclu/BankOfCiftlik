@@ -31,4 +31,10 @@ BankError transaction_transfer(BankState *state, const char *source_id,
                                const char *owner, const char *target_id,
                                Kurus amount);
 
+/* FR-04. COMPANY_NONE stands for a malformed company code. owner and amount
+ * follow the same rules as in transaction_withdraw. */
+BankError transaction_paybill(BankState *state, const char *id,
+                              const char *owner, CompanyCode company,
+                              Kurus amount);
+
 #endif

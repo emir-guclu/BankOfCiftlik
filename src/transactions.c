@@ -153,12 +153,47 @@ static BankError authorize_account(BankState *state, const char *id,
     return error;
 }
 
+/* Rank 3 checks for a single account, NULL when it is unknown. */
+static BankError check_paying_account(const Account *account)
+{
+    BankError error;
+
+    if (account == NULL) {
+        return ERR_ACCOUNT_NOT_FOUND;
+    }
+    error = check_account_active(account);
+    if (error != BANK_OK) {
+        return error;
+    }
+    return check_account_unlocked(account);
+}
+
+/* Takes amount and fee from one account and records the command. */
+static BankError debit_account(BankState *state, Account *account,
+                               CommandType command, Kurus amount,
+                               CompanyCode company)
+{
+    Transaction record = {0};
+    Kurus new_balance;
+    BankError error;
+
+    error = calculate_new_balance(account->balance, -amount,
+                                  calculate_fee(account->plan), &new_balance);
+    if (error != BANK_OK) {
+        return error;
+    }
+    record.command = command;
+    strcpy(record.account_id, account->id);
+    record.amount = amount;
+    record.has_amount = true;
+    record.company = company;
+    return commit_transaction(state, &record, account, new_balance, NULL, 0);
+}
+
 BankError transaction_withdraw(BankState *state, const char *id,
                                const char *owner, Kurus amount)
 {
-    Transaction record = {0};
     Account *account;
-    Kurus new_balance;
     BankError error;
 
     error = authorize_account(state, id, owner, &account);
@@ -172,14 +207,7 @@ BankError transaction_withdraw(BankState *state, const char *id,
     if (amount <= 0) {
         return ERR_INVALID_AMOUNT;
     }
-    if (account == NULL) {
-        return ERR_ACCOUNT_NOT_FOUND;
-    }
-    error = check_account_active(account);
-    if (error != BANK_OK) {
-        return error;
-    }
-    error = check_account_unlocked(account);
+    error = check_paying_account(account);
     if (error != BANK_OK) {
         return error;
     }
@@ -188,17 +216,7 @@ BankError transaction_withdraw(BankState *state, const char *id,
     if (error != BANK_OK) {
         return error;
     }
-    error = calculate_new_balance(account->balance, -amount,
-                                  calculate_fee(account->plan), &new_balance);
-    if (error != BANK_OK) {
-        return error;
-    }
-
-    record.command = CMD_WITHDRAWAL;
-    strcpy(record.account_id, account->id);
-    record.amount = amount;
-    record.has_amount = true;
-    error = commit_transaction(state, &record, account, new_balance, NULL, 0);
+    error = debit_account(state, account, CMD_WITHDRAWAL, amount, COMPANY_NONE);
     if (error != BANK_OK) {
         return error;
     }
@@ -292,5 +310,49 @@ BankError transaction_transfer(BankState *state, const char *source_id,
         return error;
     }
     session_add_transfer(&state->session, amount);
+    return BANK_OK;
+}
+
+static bool is_known_company(CompanyCode company)
+{
+    return company == COMPANY_EC || company == COMPANY_CQ
+        || company == COMPANY_FI;
+}
+
+BankError transaction_paybill(BankState *state, const char *id,
+                              const char *owner, CompanyCode company,
+                              Kurus amount)
+{
+    Account *account;
+    BankError error;
+
+    error = authorize_account(state, id, owner, &account);
+    if (error != BANK_OK) {
+        return error;
+    }
+    error = check_initiator_format(state, id, owner);
+    if (error != BANK_OK) {
+        return error;
+    }
+    if (!is_known_company(company)) {
+        return ERR_INVALID_COMPANY;
+    }
+    if (amount <= 0) {
+        return ERR_INVALID_AMOUNT;
+    }
+    error = check_paying_account(account);
+    if (error != BANK_OK) {
+        return error;
+    }
+    amount = cap_amount(amount);
+    error = session_check_paybill_limit(&state->session, amount, company);
+    if (error != BANK_OK) {
+        return error;
+    }
+    error = debit_account(state, account, CMD_PAYBILL, amount, company);
+    if (error != BANK_OK) {
+        return error;
+    }
+    session_add_paybill(&state->session, amount, company);
     return BANK_OK;
 }
