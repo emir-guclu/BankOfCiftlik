@@ -69,6 +69,17 @@ Run from the repository root so the program can locate the default data files:
 
 ## Tests
 
+### Run Everything With One Command
+
+```bash
+make test
+```
+
+Builds `build/bank`, compiles and runs every `tests/unit/test_*.c` file
+against the modules it needs, then runs the Python system tests in
+`tests/system/`. Any failure stops the run. On Windows, use MSYS2's `make`
+or run the manual commands below.
+
 ### Unit Tests (C)
 
 Compile and run a unit test file with the modules it tests. Examples once the test suites are added:
