@@ -5,4 +5,9 @@
 
 Account *find_account(BankState *state, const char *id);
 
+bool parse_initial_balance(const char *text, Kurus *out);
+
+BankError account_create(BankState *state, const char *id, const char *owner,
+                          const char *balance_text);
+
 #endif
