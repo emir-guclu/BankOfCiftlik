@@ -93,6 +93,15 @@ static void test_delete_capacity_exceeded(void)
     CHECK_EQ_INT(account_delete(&state, "00001", "Ahmet"), ERR_CAPACITY_EXCEEDED);
 }
 
+static void test_delete_transaction_capacity_exceeded(void)
+{
+    reset_state(MODE_ADMIN);
+    add_account("00001", "Ahmet", STATUS_ACTIVE, false);
+    state.transaction_count = MAX_TRANSACTIONS;
+
+    CHECK_EQ_INT(account_delete(&state, "00001", "Ahmet"), ERR_CAPACITY_EXCEEDED);
+}
+
 static void test_delete_then_recreate_rejected(void)
 {
     reset_state(MODE_ADMIN);
@@ -112,6 +121,7 @@ int main(void)
     test_delete_invalid_owner_name();
     test_delete_new_account_locked();
     test_delete_capacity_exceeded();
+    test_delete_transaction_capacity_exceeded();
     test_delete_then_recreate_rejected();
 
     TEST_SUMMARY();

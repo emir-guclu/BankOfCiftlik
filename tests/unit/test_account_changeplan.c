@@ -79,6 +79,15 @@ static void test_changeplan_new_account_locked(void)
     CHECK_EQ_INT(account_change_plan(&state, "00010", "Zeynep Kaya"), ERR_NEW_ACCOUNT_LOCKED);
 }
 
+static void test_changeplan_transaction_capacity_exceeded(void)
+{
+    reset_state(MODE_ADMIN);
+    add_account("00001", "Ahmet", STATUS_ACTIVE, PLAN_SP, false);
+    state.transaction_count = MAX_TRANSACTIONS;
+
+    CHECK_EQ_INT(account_change_plan(&state, "00001", "Ahmet"), ERR_CAPACITY_EXCEEDED);
+}
+
 static void test_changeplan_invalid_account_id(void)
 {
     reset_state(MODE_ADMIN);
@@ -108,6 +117,7 @@ int main(void)
     test_changeplan_not_found();
     test_changeplan_owner_mismatch();
     test_changeplan_new_account_locked();
+    test_changeplan_transaction_capacity_exceeded();
     test_changeplan_invalid_account_id();
     test_changeplan_invalid_owner_name();
     test_changeplan_repeat_rejected();

@@ -2,10 +2,8 @@
 
 #include <string.h>
 
-#include "file_io.h"
 #include "session.h"
-
-#define SATURATE_LIRA ((int64_t)1000000000000LL)
+#include "validation.h"
 
 Account *find_account(BankState *state, const char *id)
 {
@@ -25,58 +23,6 @@ static bool account_was_deleted(const BankState *state, const char *id)
         }
     }
     return false;
-}
-
-static bool accumulate_capped(const char *text, size_t length, int64_t cap,
-                               int64_t *value)
-{
-    if (length == 0) {
-        return false;
-    }
-    for (size_t i = 0; i < length; i++) {
-        int digit = text[i] - '0';
-
-        if (digit < 0 || digit > 9) {
-            return false;
-        }
-        if (*value < cap) {
-            *value = *value * 10 + digit;
-            if (*value > cap) {
-                *value = cap;
-            }
-        }
-    }
-    return true;
-}
-
-bool parse_initial_balance(const char *text, Kurus *out)
-{
-    const char *point = strchr(text, '.');
-    size_t int_len = point != NULL ? (size_t)(point - text) : strlen(text);
-    int64_t lira = 0;
-    int64_t frac = 0;
-
-    if (text[0] == '\0' || int_len == 0) {
-        return false;
-    }
-    if (!accumulate_capped(text, int_len, SATURATE_LIRA, &lira)) {
-        return false;
-    }
-    if (point != NULL) {
-        size_t frac_len = strlen(point + 1);
-
-        if (frac_len < 1 || frac_len > 2) {
-            return false;
-        }
-        if (!accumulate_capped(point + 1, frac_len, 99, &frac)) {
-            return false;
-        }
-        if (frac_len == 1) {
-            frac *= 10;
-        }
-    }
-    *out = (Kurus)(lira * 100 + frac);
-    return true;
 }
 
 static void record_create(BankState *state, const char *id, const char *owner,
@@ -108,7 +54,8 @@ static void record_simple(BankState *state, CommandType command, const char *id)
 BankError account_create(BankState *state, const char *id, const char *owner,
                           const char *balance_text)
 {
-    Kurus balance;
+    Kurus balance = 0;
+    bool overflow;
     Account *account;
 
     if (!is_valid_account_id(id)) {
@@ -117,8 +64,11 @@ BankError account_create(BankState *state, const char *id, const char *owner,
     if (!is_valid_owner_name(owner)) {
         return ERR_INVALID_OWNER_NAME;
     }
-    if (!parse_initial_balance(balance_text, &balance)) {
+    if (!parse_amount(balance_text, true, &balance, &overflow)) {
         return ERR_INVALID_AMOUNT;
+    }
+    if (overflow) {
+        balance = BALANCE_MAX_KURUS + 1;
     }
     if (find_account(state, id) != NULL) {
         return ERR_DUPLICATE_ACCOUNT;
@@ -129,7 +79,8 @@ BankError account_create(BankState *state, const char *id, const char *owner,
     if (balance > BALANCE_MAX_KURUS) {
         return ERR_BALANCE_OVERFLOW;
     }
-    if (state->account_count == MAX_ACCOUNTS) {
+    if (state->account_count == MAX_ACCOUNTS
+        || state->transaction_count == MAX_TRANSACTIONS) {
         return ERR_CAPACITY_EXCEEDED;
     }
 
@@ -166,7 +117,8 @@ BankError account_delete(BankState *state, const char *id, const char *owner)
     if (account->created_in_session) {
         return ERR_NEW_ACCOUNT_LOCKED;
     }
-    if (state->deleted_id_count == MAX_DELETED_IDS) {
+    if (state->deleted_id_count == MAX_DELETED_IDS
+        || state->transaction_count == MAX_TRANSACTIONS) {
         return ERR_CAPACITY_EXCEEDED;
     }
 
@@ -200,6 +152,9 @@ BankError account_disable(BankState *state, const char *id, const char *owner)
     if (account->created_in_session) {
         return ERR_NEW_ACCOUNT_LOCKED;
     }
+    if (state->transaction_count == MAX_TRANSACTIONS) {
+        return ERR_CAPACITY_EXCEEDED;
+    }
 
     account->status = STATUS_DISABLED;
     account->transaction_count++;
@@ -231,6 +186,9 @@ BankError account_change_plan(BankState *state, const char *id, const char *owne
     }
     if (account->plan == PLAN_NP) {
         return ERR_ALREADY_NP;
+    }
+    if (state->transaction_count == MAX_TRANSACTIONS) {
+        return ERR_CAPACITY_EXCEEDED;
     }
 
     account->plan = PLAN_NP;
