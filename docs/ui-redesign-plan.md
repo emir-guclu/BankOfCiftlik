@@ -174,8 +174,8 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 **Tahmini sure: 3-4 saat**
 
-- [ ] 3.1 `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` — `tests/system/test_monetary_commands.py`
-- [ ] 3.2 Beklenen ciktilarda menu satirlarini ekle — `tests/system/test_monetary_commands.py`
+- [x] 3.1 `test_monetary_commands.py` guncelle: `withdrawal` -> `1`, `transfer` -> `2`, `paybill` -> `3`, `deposit` -> `4` ve admin komutlari `5`-`8` — `tests/system/test_monetary_commands.py`
+- [x] 3.2 Beklenen ciktilarda menu satirlarini ekle — `tests/system/test_monetary_commands.py`
 - [ ] 3.3 Regresyon branch'inde (`regression/withdrawal-limit-750`) menu degisikligini uygula ve regresyon testlerini calistir
 - [ ] 3.4 Proje4.pdf $4.3'teki ornek oturumu yeni menu formatiyla bastan sona calistir, beklenen sonuclari dogrula
 - [ ] 3.5 Son entegrasyon testi: temiz kopyadan derle + tum testler gec
@@ -234,7 +234,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 - [x] 1. [Kisi 1] main.c'yi degistir, derle, mevcut birim testlerin gectigini dogrula
 - [x] 2. [Kisi 2] parse_command'a numara destegi (gereksiz bulundu, bkz. 2.1/2.2 notlari; yerine test_menu_navigation.py yazildi, 12/12 gecti)
 - [x] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir (13/13 gecti)
-- [ ] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel)
+- [x] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel; 18/18 gecti)
 - [ ] 5. [Kisi 2] fuzz_runner.py guncelle + calistir
 - [ ] 6. [Kisi 2] mutant testlerini tekrar calistir
 - [ ] 7. [Kisi 3] regresyon branch'inde test
