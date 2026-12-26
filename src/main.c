@@ -229,6 +229,29 @@ static int handle_disable(BankState *state)
     return KEEP_RUNNING;
 }
 
+static int handle_changeplan(BankState *state)
+{
+    char id[LINE_BUF];
+    char owner[LINE_BUF];
+    BankError error;
+
+    if (!prompt("Enter account number:", id)) {
+        return handle_end_of_input(state);
+    }
+    if (!prompt("Enter owner name:", owner)) {
+        return handle_end_of_input(state);
+    }
+
+    error = account_change_plan(state, id, owner);
+    if (error != BANK_OK) {
+        print_error(error);
+        return KEEP_RUNNING;
+    }
+
+    printf("OK: Changed account %s to plan NP.\n", id);
+    return KEEP_RUNNING;
+}
+
 static int run_command(BankState *state, CommandType command)
 {
     BankError error = session_check_command(state, command);
@@ -248,6 +271,8 @@ static int run_command(BankState *state, CommandType command)
         return handle_delete(state);
     case CMD_DISABLE:
         return handle_disable(state);
+    case CMD_CHANGEPLAN:
+        return handle_changeplan(state);
     default:
         print_error(ERR_INVALID_COMMAND);   /* not implemented yet */
         return KEEP_RUNNING;
