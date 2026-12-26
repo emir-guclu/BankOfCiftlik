@@ -1,0 +1,12 @@
+diff --git a/src/transactions.c b/src/transactions.c
+index 8202fb1..a9dadb3 100644
+--- a/src/transactions.c
++++ b/src/transactions.c
+@@ -106,7 +106,6 @@ BankError commit_transaction(BankState *state, const Transaction *record,
+     account->balance = new_balance;
+     account->transaction_count++;
+     if (target != NULL) {
+-        target->balance = new_target_balance;
+         target->transaction_count++;
+     }
+     return BANK_OK;
