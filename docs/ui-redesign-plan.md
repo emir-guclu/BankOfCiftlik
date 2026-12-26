@@ -161,8 +161,10 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 
 **Tahmini sure: 3-4 saat**
 
-- [ ] 2.1 `parse_command`'a numara destegi ekle: "1"-"8" -> ilgili CommandType — `src/session.c`
-- [ ] 2.2 `test_session.c`'de `parse_command` icin numara girdi testleri ekle — `tests/unit/test_session.c`
+- [x] 2.1 `parse_command`'a numara destegi ekle: "1"-"8" -> ilgili CommandType — `src/session.c`
+      **Atlandi (geregi yok):** `main.c`'deki `selection_to_command` (gorev 1.3, Kisi 1) numara->CommandType eslemesini admin-farkinda sekilde zaten yapiyor ve `parse_command`'i yalnizca isim yazilirsa (geriye uyumluluk) cagiriyor. `parse_command`'a ayrica numara eklemek hic calismayacak olu kod olurdu (main.c tek haneli girdiyi `parse_command`'a hic ulastirmiyor). Karar: `parse_command` isim-bazli kalsin.
+- [x] 2.2 `test_session.c`'de `parse_command` icin numara girdi testleri ekle — `tests/unit/test_session.c`
+      **Uyarlandi:** Numara->komut eslemesi `main.c`'de `static` oldugu icin birim testle dogrudan erisilemiyor; onun yerine `tests/system/test_menu_navigation.py` eklendi (gercek binary'yi numarali secimlerle calistirip standart/admin menu yonlendirmesini, gecersiz secim mesajini ve EOF davranisini dogruluyor).
 - [ ] 2.3 `fuzz_runner.py` guncelle: komut gonderirken isim yerine numara kullan, beklenen ciktida menu satirlarini hesaba kat — `tests/fuzz/fuzz_runner.py`
 - [ ] 2.4 Fuzz testini calistir, 150 senaryo 0 hata oldugundan emin ol, `docs/fuzz-report.md` guncelle
 - [ ] 2.5 Mutant testlerini tekrar calistir (9/9 killed oldugundan emin ol) — `scripts/run_mutants.py`
@@ -230,7 +232,7 @@ Tum `OK: ...` ve `ERROR [...]: ...` mesajlari aynen kalir. Sadece menu gosterim 
 ## 8. Calisma Sirasi
 
 - [x] 1. [Kisi 1] main.c'yi degistir, derle, mevcut birim testlerin gectigini dogrula
-- [ ] 2. [Kisi 2] parse_command'a numara destegi ekle (paralel calismaya baslayabilir)
+- [x] 2. [Kisi 2] parse_command'a numara destegi (gereksiz bulundu, bkz. 2.1/2.2 notlari; yerine test_menu_navigation.py yazildi, 12/12 gecti)
 - [ ] 3. [Kisi 1] test_deposit_cli.py guncelle + calistir
 - [ ] 4. [Kisi 3] test_monetary_commands.py guncelle + calistir (3 ve 4 paralel)
 - [ ] 5. [Kisi 2] fuzz_runner.py guncelle + calistir
