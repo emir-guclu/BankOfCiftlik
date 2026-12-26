@@ -182,6 +182,27 @@ static void test_parse_amount_overflow_and_loops(void)
     CHECK(!overflow);
 }
 
+static void test_parse_amount_cfg_extra_paths(void)
+{
+    Kurus value = -1;
+    bool overflow = false;
+
+    CHECK(parse_amount("10", false, &value, NULL));
+    CHECK_EQ_INT(value, 1000);
+
+    overflow = false;
+    CHECK(parse_amount("9999999999999999999", false, &value, &overflow));
+    CHECK(overflow);
+
+    overflow = false;
+    CHECK(parse_amount("92233720368547758.08", false, &value, &overflow));
+    CHECK(overflow);
+
+    overflow = true;
+    CHECK(parse_amount("10", false, NULL, &overflow));
+    CHECK(!overflow);
+}
+
 int main(void)
 {
     test_account_id_valid();
@@ -195,6 +216,7 @@ int main(void)
     test_parse_amount_zero_rules();
     test_parse_amount_invalid_format();
     test_parse_amount_overflow_and_loops();
+    test_parse_amount_cfg_extra_paths();
 
     TEST_SUMMARY();
 }

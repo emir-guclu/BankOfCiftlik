@@ -212,7 +212,7 @@ flowchart TD
 | **B23** | `N23` | 140 | `test_parse_amount_invalid_format` (`"10,50"`, `"10 "`, `"1e3"`) |
 | **B24** | `N24` | 143 | `test_parse_amount_command_valid` (`"10"`), `test_parse_amount_overflow_and_loops` (`"99999999999999999999.99"`) |
 | **B25** | `N25` | 144 | `test_parse_amount_command_valid` (`"10"`) |
-| **B26** | `N26` | 145 | Mevcut birim testlerde özel vaka yok (`"92233720368547758.08"` gibi sınır girdi gerekir) |
+| **B26** | `N26` | 145 | `test_parse_amount_cfg_extra_paths` (`"92233720368547758.08"`) |
 | **B27** | `N27` | 147 | `test_parse_amount_command_valid` (`"10"`) |
 | **B28** | `N28` | 151 | `test_parse_amount_zero_rules` (`"0"`), `test_parse_amount_command_valid` (`"10"`) |
 | **B29** | `N29` | 152 | `test_parse_amount_zero_rules` (`"0"`, `"0.0"`, `"0.00"` with `allow_zero=false`) |
@@ -231,25 +231,25 @@ Her satır bir önceki yollara göre en az bir yeni kenar veya karar dalı ekler
 | Yol | Karar / İz Özeti | Durum | Test ID / Gerekçe |
 | --- | --- | --- | --- |
 | **P1** | `N1(T)->N2->N3(F)->N5->N6(T)->N7(T)->N8(F)->N10->N11->N6(F)->N12(F)->N22(F)->N24(T)->N25(F)->N27->N28(F)->N30(T)->N31->N32(T)->N33->N34->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_command_valid` (`"10"`, `allow_zero=false`) |
-| **P2** | `N1(F)->N3(F)->...->N28(F)->N30(F)->N32(T)->N33->N34->EXIT` | Yürütülebilir (Birim test yok) | `out_overflow = NULL`, `text = "10"`; mevcut testlerde `out_overflow` hep adres olarak veriliyor |
+| **P2** | `N1(F)->N3(F)->...->N28(F)->N30(F)->N32(T)->N33->N34->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_cfg_extra_paths` (`"10"`, `out_overflow = NULL`) |
 | **P3** | `N1(T)->N2->N3(T)->N4->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_invalid_format` (`".50"`, `""`, `"-5"`, `"abc"`) |
 | **P4** | `N1(T)->N2->N3(F)->N5->N6(F)->...` | **Yürütülemez** | `N3`, `text[0]` karakterinin ASCII rakam olduğunu garanti eder; `N6` girişte `F` olamaz |
 | **P5** | `P1` ile aynı, ancak `N8(T)->N9->N11`, sonraki basamakta `N7(F)->N11`, ardından `N24(F)->N28(F)->N30(T)->N31->N32(F)->N34->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_overflow_and_loops` (`"99999999999999999999.99"`) |
-| **P6** | `N8(T)->N9->N11->N6(F)->N12(F)->N22(F)->N24(F)->...->N32(F)->N34->EXIT` | Yürütülebilir (Birim test yok) | Son lira basamağında taşan tam sayı (`"9999999999999999999"`); `N7(F)` dalına tekrar girilmez |
+| **P6** | `N8(T)->N9->N11->N6(F)->N12(F)->N22(F)->N24(F)->...->N32(F)->N34->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_cfg_extra_paths` (`"9999999999999999999"`, son lira basamağında taşma; `N7(F)` dalına tekrar girilmez) |
 | **P7** | `P1` ile aynı, ancak `N12(T)->N13->N14(T)->N15(F)->N17->N14(T)->N15(F)->N17->N14(F)->N18(F)->N20(F)->N22(F)` | Yürütülebilir (Kapsandı) | `test_parse_amount_command_valid` (`"10.50"`) |
 | **P8** | `P7` ile aynı, ancak 3. ondalık basamakta `N15(T)->N16->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_invalid_format` (`"10.555"`) |
 | **P9** | `P1` ile aynı, ancak `N12(T)->N13->N14(F)->N18(T)->N19->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_invalid_format` (`"10."`) |
 | **P10** | `P1` ile aynı, ancak `N12(T)->N13->N14(T)->N15(F)->N17->N14(F)->N18(F)->N20(T)->N21->N22(F)` | Yürütülebilir (Kapsandı) | `test_parse_amount_command_valid` (`"10.5"`) |
 | **P11** | `P1` ile aynı, ancak `N22(T)->N23->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_invalid_format` (`"10,50"`, `"10 "`, `"1e3"`) |
-| **P12** | `P1` ile aynı, ancak `N25(T)->N26->N28(F)->N30(T)->N31->N32(F)->N34->EXIT` | Yürütülebilir (Birim test yok) | `lira * 100 + kurus` taşması (`"92233720368547758.08"`) |
+| **P12** | `P1` ile aynı, ancak `N25(T)->N26->N28(F)->N30(T)->N31->N32(F)->N34->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_cfg_extra_paths` (`"92233720368547758.08"`, `lira * 100 + kurus` taşması) |
 | **P13** | `P1` ile aynı, ancak `N28(T)->N29->EXIT` | Yürütülebilir (Kapsandı) | `test_parse_amount_zero_rules` (`"0"`, `allow_zero=false`) |
 | **P14** | `N1(T)->...->N30(F)` | **Yürütülemez** | `out_overflow` işaretçisi fonksiyon içinde değiştirilmez; `N1` ve `N30` farklı dallar alamaz |
 | **P15** | `N7(F)->...->N24(T)` | **Yürütülemez** | `overflow` bayrağı tek yönlüdür (`false -> true`), hiçbir yerde `false` yapılmaz |
 | **P16** | `N12(T)->N13->N14(F)->N18(F)` | **Yürütülemez** | `N14` hiç çalışmazsa `frac_digits` değeri `0` kalır; `N18` yanlış olamaz |
-| **P17** | `P1` ile aynı, ancak `N32(F)->N34->EXIT` (`overflow == false` ve `out_kurus == NULL`) | Yürütülebilir (Birim test yok) | `out_kurus = NULL` verilen geçerli çağrı |
+| **P17** | `P1` ile aynı, ancak `N32(F)->N34->EXIT` (`overflow == false` ve `out_kurus == NULL`) | Yürütülebilir (Kapsandı) | `test_parse_amount_cfg_extra_paths` (`"10"`, `out_kurus = NULL`) |
 
 ### Özet
 
-- `parse_amount` için toplam `17` bağımsız yoldan **`13` tanesi yürütülebilir**, **`4` tanesi (`P4`, `P14`, `P15`, `P16`) yapısal olarak yürütülemez**.
-- Yürütülebilir `13` yoldan **`9` tanesi** mevcut `tests/unit/test_validation.c` testleriyle doğrudan kapsanmaktadır (`P1`, `P3`, `P5`, `P7`, `P8`, `P9`, `P10`, `P11`, `P13`).
-- Kalan **`4` yürütülebilir yol** (`P2`, `P6`, `P12`, `P17`) özel sınır/NULL-işaretçi çağrılarına karşılık gelir; mevcut birim test dosyasında bu durumlara yönelik ayrı test vakası bulunmamaktadır.
+- `parse_amount` için toplam `34` temel bloğun tamamı (**`34/34` — %100**) ziyaret edilmektedir.
+- Toplam `17` bağımsız yoldan **`13` tanesi yürütülebilir**, **`4` tanesi (`P4`, `P14`, `P15`, `P16`) yapısal olarak yürütülemez**.
+- Yürütülebilir `13` yolun tamamı (**`13/13` — %100**) `tests/unit/test_validation.c` testleriyle doğrudan kapsanmaktadır (`P1`, `P2`, `P3`, `P5`, `P6`, `P7`, `P8`, `P9`, `P10`, `P11`, `P12`, `P13`, `P17`).
