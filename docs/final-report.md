@@ -1,7 +1,6 @@
 # Bank of Ciftlik: final report
 
-> **DRAFT.** Search for "TODO" before submission. Mert and Emin still have to confirm their
-> parts.
+> **DRAFT.** The task board snapshots in section 4 are still missing (TODO).
 
 | | |
 |---|---|
@@ -83,7 +82,6 @@ members.
 **Pair programming.** Two sessions on 26 December are recorded in
 [pairing-logs.md](pairing-logs.md): Emir and Mert on the files, login and logout, and Emir and
 Emin on deposit, fees and the balance range. Mert and Emin had no session of their own.
-**TODO:** change this sentence only if a session takes place before submission.
 
 **Code review.** Every member reviewed the module of another member.
 
