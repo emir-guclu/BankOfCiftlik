@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | Course | Software Quality Assurance, final project (Banking System) |
-| Team | Emir Güçlü (Person 1), Mert Can Şiran (Person 2), Emin **TODO surname** (Person 3) |
-| Student numbers | Emir Güçlü 439176, Mert Can Şiran 439180, Emin **TODO** |
+| Team | Emir Güçlü (Person 1), Mert Can Şiran (Person 2), Emin Duran (Person 3) |
+| Student numbers | Emir Güçlü 439176, Mert Can Şiran 439180, Emin Duran 439194 |
 | Submission | 29 December 2026 |
 | Measured version | Commit `c2ce129` of `main` |
 
@@ -196,9 +196,9 @@ Each test fails when the fix is removed and passes with it. All other findings a
 |---|---|---|
 | Emir Güçlü | Validation, CSV files, deposit, numbered menu, random test, loop and path analysis of `parse_amount`, review of `session.c` and `account.c`, mutants P1 | [report-person1.md](report-person1.md) |
 | Mert | Session, permissions, limits, account commands, `make test`, test plan, menu tests, path analysis of `account_create`, review of `transactions.c`, mutants P2 | [report-person2.md](report-person2.md) |
-| Emin | Withdrawal, transfer, bill payment, monetary system tests, condition and data flow analysis, mutation script, regression demonstration, review of Emir's modules, mutants P3 | [report-person3.md](report-person3.md) (draft) |
+| Emin | Withdrawal, transfer, bill payment, monetary system tests, condition and data flow analysis, mutation script, regression demonstration, review of Emir's modules, mutants P3 | [report-person3.md](report-person3.md) |
 
-**TODO:** Mert and Emin confirm their rows.
+**TODO:** Mert confirm their rows.
 
 ## Appendix: supporting files
 
