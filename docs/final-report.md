@@ -195,7 +195,7 @@ Each test fails when the fix is removed and passes with it. All other findings a
 | Member | Main contributions | Details |
 |---|---|---|
 | Emir Güçlü | Validation, CSV files, deposit, numbered menu, random test, loop and path analysis of `parse_amount`, review of `session.c` and `account.c`, mutants P1 | [report-person1.md](report-person1.md) |
-| Mert | Session, permissions, limits, account commands, `make test`, test plan, menu tests, path analysis of `account_create`, review of `transactions.c`, mutants P2 | [report-person2.md](report-person2.md) |
+| Mert Can Şiran (439180) | Session, permissions, limits, account commands, `make test`, test plan, menu tests, path analysis of `account_create`, review of `transactions.c`, mutants P2 | [report-person2.md](report-person2.md) (confirmed) |
 | Emin | Withdrawal, transfer, bill payment, monetary system tests, condition and data flow analysis, mutation script, regression demonstration, review of Emir's modules, mutants P3 | [report-person3.md](report-person3.md) (draft) |
 
 **TODO:** Mert and Emin confirm their rows.

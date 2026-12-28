@@ -157,7 +157,7 @@ that already exists.
 
 ## CFG check, path selection criteria, and stopping criterion
 
-- **CFG check (`account_create`):** Verified against the current `account_create` guard order (`D1`–`D8`: seven guards with early `return` on error, the `overflow` decision `D4`, and fall-through to `B10`), `V(G) = 9`, and all 9 independent paths (`P1`–`P9`) remain feasible and mapped to existing unit tests.
+- **CFG check (`account_create`):** Verified against `src/account.c` (`D1`–`D8`: 8 `if` decisions including `D4` overflow and `D8` capacity/history limit, `V(G) = 9`), and all 9 independent paths (`P1`–`P9`) match the current code and unit tests.
 - **Test selection criteria for path analysis:**
   1. **Basis-path coverage:** Select at least one test per independent path in the CFG (`P1`–`P9`).
   2. **Boundary & equivalence partitioning:** Cover valid/invalid equivalence classes and boundary values (e.g., `BALANCE_MAX_KURUS`, `MAX_ACCOUNTS`, deleted-ID reuse vs. non-match).
