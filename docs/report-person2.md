@@ -76,3 +76,11 @@ Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic -Werror`) ve tüm Kişi 2 
 ## 5. Açık Kalan Maddeler
 
 - Kişi 2 - Kişi 3 arasında ayrı, kayıtlı bir eşli programlama oturumu henüz yapılmadı (bkz. 2.2).
+
+---
+
+## 6. Onay ve İmza
+
+- **Onaylayan:** Mert Can Şiran — **439180** (Kişi 2)
+- **GitHub:** https://github.com/Mertcansrn
+- **Durum:** İncelendi ve onaylandı (`docs/report-person2.md`, `docs/account-session-white-box.md`, `docs/rtm.md` kontrol edildi; `delete`/`disable`/`changeplan` sistem testleri bu aşamada zorunlu olmadığı için kapsam dışı bırakıldı).

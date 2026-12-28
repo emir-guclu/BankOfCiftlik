@@ -154,3 +154,15 @@ that already exists.
   unchanged is checked by the fuzz test and session EV-02, not by these unit tests.
 - Defect R2-01, the missing check for a full history, was found by the code review and not by
   coverage. See [defects.md](defects.md).
+
+## CFG check, path selection criteria, and stopping criterion
+
+- **CFG check (`account_create`):** Verified against the current `account_create` guard order (`D1`–`D8`: seven guards with early `return` on error, the `overflow` decision `D4`, and fall-through to `B10`), `V(G) = 9`, and all 9 independent paths (`P1`–`P9`) remain feasible and mapped to existing unit tests.
+- **Test selection criteria for path analysis:**
+  1. **Basis-path coverage:** Select at least one test per independent path in the CFG (`P1`–`P9`).
+  2. **Boundary & equivalence partitioning:** Cover valid/invalid equivalence classes and boundary values (e.g., `BALANCE_MAX_KURUS`, `MAX_ACCOUNTS`, deleted-ID reuse vs. non-match).
+  3. **Feasibility & non-redundancy:** Prefer feasible paths tied to distinct error/outcome codes; defer duplicate system-level tests (`delete`, `disable`, `changeplan`) unless scope and RTM counts are updated together.
+- **Stopping (exit) criterion:** Stop adding path-driven tests when:
+  - 100% of feasible independent paths (`9/9` for `account_create`) are exercised by passing tests,
+  - All decision outcomes in scope are covered (excluding structurally infeasible/dead lines documented above), and
+  - No new defects or unmapped requirements remain in `docs/rtm.md` for Person 2 scope.
