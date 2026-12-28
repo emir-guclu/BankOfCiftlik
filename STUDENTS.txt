@@ -1,0 +1,6 @@
+Bank of Ciftlik
+Software Quality Assurance, final project (Banking System)
+
+Emir Güçlü        439176
+Mert Can Şiran    439180
+Emin Duran        439194
