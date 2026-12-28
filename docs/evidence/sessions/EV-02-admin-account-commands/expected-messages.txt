@@ -1,0 +1,16 @@
+OK: Logged in as administrator.
+OK: Created account 00010 for Zeynep Kaya. Plan: SP. Balance: 100.00 TL.
+ERROR [ERR_DUPLICATE_ACCOUNT]: Account number already exists.
+ERROR [ERR_NEW_ACCOUNT_LOCKED]: Account was created in this session and is locked until the next session.
+OK: Changed account 00001 to plan NP.
+ERROR [ERR_ALREADY_NP]: Account is already on plan NP.
+OK: Disabled account 00002.
+ERROR [ERR_ACCOUNT_DISABLED]: Account is disabled.
+ERROR [ERR_ACCOUNT_DISABLED]: Account is disabled.
+OK: Deleted account 00003.
+ERROR [ERR_DELETED_ID_REUSED]: Account number was deleted in this session and cannot be reused.
+ERROR [ERR_OWNER_MISMATCH]: Owner name does not match the account.
+ERROR [ERR_ACCOUNT_NOT_FOUND]: Account not found.
+ERROR [ERR_INVALID_OWNER_NAME]: Invalid owner name. Use 1-20 characters, not all spaces, without commas or double quotes.
+OK: Logged out. Files saved.
+exit status 0

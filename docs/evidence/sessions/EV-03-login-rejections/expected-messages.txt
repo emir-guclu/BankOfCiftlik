@@ -1,0 +1,9 @@
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+OK: Logged in as standard user Ahmet.
+ERROR [ERR_ALREADY_LOGGED_IN]: A session is already active.
+ERROR [ERR_INVALID_COMMAND]: Unknown or malformed command.
+ERROR [ERR_INVALID_COMMAND]: Unknown or malformed command.
+OK: Logged out. Files saved.
+exit status 0

@@ -14,6 +14,9 @@ docs/             Shared specifications and conventions
   console-rules.md   Exact prompts, formats, messages, and example sessions
   error-priority.md  5-level error precedence rules (GR-06)
   test-plan.md       Team test plan
+  final-report.md    Final report, with links to all other documents
+  test-cases.md      All test cases with inputs, expected and actual results
+  evidence/          Test logs and recorded sessions with their CSV files
 tests/
   unit/           C unit tests
   system/         End-to-end CLI tests (Python)
@@ -82,7 +85,7 @@ or run the manual commands below.
 
 ### Unit Tests (C)
 
-Compile and run a unit test file with the modules it tests. Examples once the test suites are added:
+Compile and run a unit test file with the modules it tests. Example:
 
 ```powershell
 # Windows (PowerShell)
@@ -122,6 +125,15 @@ python tests/fuzz/fuzz_runner.py --seed 20261226
 python3 tests/fuzz/fuzz_runner.py --seed 20261226
 ```
 
+On Linux and macOS, `make test` creates `build/bank`. Add `--exe build/bank` to test it.
+
+### Coverage and Mutation Tests
+
+```bash
+python3 scripts/coverage_transactions.py
+python3 scripts/run_mutants.py --initial-tests 6d33ce7 --report mutants/results.md
+```
+
 ---
 
 ## Console Rules Summary
@@ -144,9 +156,12 @@ Full specification: [docs/console-rules.md](docs/console-rules.md) and [docs/err
 
 [1] Login
 [0] Exit
-Select: 1
-Enter role (standard/admin): standard
-Enter owner name: Ahmet
+Select:
+1
+Enter role (standard/admin):
+standard
+Enter owner name:
+Ahmet
 OK: Logged in as standard user Ahmet.
 --- Ahmet's Menu ---
 [1] Withdrawal
@@ -154,9 +169,12 @@ OK: Logged in as standard user Ahmet.
 [3] Pay Bill
 [4] Deposit
 [0] Logout
-Select: 1
-Enter account number: 00001
-Enter amount: 50.00
+Select:
+1
+Enter account number:
+00001
+Enter amount:
+50.00
 OK: Withdrew 50.00 TL from account 00001. Fee: 0.05 TL. Balance: 1449.95 TL.
 --- Ahmet's Menu ---
 [1] Withdrawal
@@ -164,7 +182,8 @@ OK: Withdrew 50.00 TL from account 00001. Fee: 0.05 TL. Balance: 1449.95 TL.
 [3] Pay Bill
 [4] Deposit
 [0] Logout
-Select: 0
+Select:
+0
 OK: Logged out. Files saved.
 ```
 

@@ -1,0 +1,46 @@
+1
+admin
+5
+00010
+Zeynep Kaya
+100.00
+5
+00010
+Zeynep Kaya
+0
+6
+00010
+Zeynep Kaya
+8
+00001
+Ahmet
+8
+00001
+Ahmet
+7
+00002
+Mehmet
+7
+00002
+Mehmet
+8
+00002
+Mehmet
+6
+00003
+Ayse
+5
+00003
+Ayse
+0
+6
+00001
+ahmet
+7
+00099
+Ali
+5
+00011
+
+0
+0

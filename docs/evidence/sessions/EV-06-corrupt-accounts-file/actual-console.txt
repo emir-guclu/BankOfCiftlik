@@ -1,0 +1,8 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+ERROR [ERR_FILE_CORRUPT]: Accounts file contains an unreadable record.
+exit status 2

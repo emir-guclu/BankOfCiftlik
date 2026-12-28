@@ -1,0 +1,4 @@
+OK: Logged in as standard user Ahmet.
+OK: Deposited 100.00 TL to account 00001. Fee: 0.05 TL. Balance: 1599.95 TL.
+ERROR [ERR_FILE_WRITE]: Session files could not be saved.
+exit status 2

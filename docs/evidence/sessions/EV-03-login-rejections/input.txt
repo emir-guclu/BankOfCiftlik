@@ -1,0 +1,15 @@
+1
+manager
+1
+standard
+Ayse
+1
+standard
+ahmet
+1
+standard
+Ahmet
+login
+5
+transfer 1
+0

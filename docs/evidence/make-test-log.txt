@@ -1,0 +1,329 @@
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude src/account.c src/deposit.c src/file_io.c src/main.c src/session.c src/transactions.c src/validation.c -o build/bank
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_account.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_account
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_account_changeplan.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_account_changeplan
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_account_create.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_account_create
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_account_delete.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_account_delete
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_account_disable.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_account_disable
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_deposit.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_deposit
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_file_io.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_file_io
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_limits.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_limits
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_paybill.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_paybill
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_review_person1.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_review_person1
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_session.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_session
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_session_review.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_session_review
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_transaction_core.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_transaction_core
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_transfer.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_transfer
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_validation.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_validation
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Iinclude tests/unit/test_withdrawal.c src/account.c src/deposit.c src/file_io.c src/session.c src/transactions.c src/validation.c -o build/test_withdrawal
+for t in build/test_account build/test_account_changeplan build/test_account_create build/test_account_delete build/test_account_disable build/test_deposit build/test_file_io build/test_limits build/test_paybill build/test_review_person1 build/test_session build/test_session_review build/test_transaction_core build/test_transfer build/test_validation build/test_withdrawal; do ./$t || exit 1; done
+tests/unit/test_account.c: 4/4 checks passed
+tests/unit/test_account_changeplan.c: 14/14 checks passed
+tests/unit/test_account_create.c: 19/19 checks passed
+tests/unit/test_account_delete.c: 15/15 checks passed
+tests/unit/test_account_disable.c: 13/13 checks passed
+tests/unit/test_deposit.c: 103/103 checks passed
+tests/unit/test_file_io.c: 132/132 checks passed
+tests/unit/test_limits.c: 18/18 checks passed
+PASS TC-PB-01 EC 50.00
+PASS TC-PB-02 one complete history record
+PASS TC-PB-03 only the EC total grows, without the fee
+PASS TC-PB-04 other accounts untouched
+PASS TC-PB-05 CQ accepted
+PASS TC-PB-06 FI accepted
+PASS TC-PB-07 each company has its own total and record
+PASS TC-PB-08 NP fee: 300.00 - 100.00 - 0.10
+PASS TC-PB-09 smallest amount 0.01
+PASS TC-PB-10 2000.05 covers 2000.00 plus fee
+PASS TC-PB-11 2000.04 does not cover 2000.00 plus fee
+PASS TC-PB-12 NP 100.09 does not cover 100.00 plus fee
+PASS TC-PB-13 EC total 1999.99
+PASS TC-PB-14 EC total exactly 2000.00
+PASS TC-PB-15 EC total 2000.01
+PASS TC-PB-16 CQ limit is separate from EC
+PASS TC-PB-17 FI limit is separate from EC and CQ
+PASS TC-PB-18 CQ total 2000.01
+PASS TC-PB-19 FI total 2000.01
+PASS TC-PB-20 withdrawal limit is separate
+PASS TC-PB-21 single 2000.01
+PASS TC-PB-22 first of two own accounts
+PASS TC-PB-23 company limit is shared by own accounts
+PASS TC-PB-24 rejection does not use up the shared limit
+PASS TC-PB-25 admin exempt from limit, SP fee charged
+PASS TC-PB-26 admin exempt from cumulative limit
+PASS TC-PB-27 admin pays NP fee
+PASS TC-PB-28 admin owner mismatch
+PASS TC-PB-29 admin still bound by balance
+PASS TC-PB-30 malformed account
+PASS TC-PB-31 no valid company
+PASS TC-PB-32 value outside the company list
+PASS TC-PB-33 zero amount
+PASS TC-PB-34 negative amount
+PASS TC-PB-35 admin empty owner
+PASS TC-PB-36 unknown account
+PASS TC-PB-37 another customer's account
+PASS TC-PB-38 own disabled account
+PASS TC-PB-39 account created in this session
+PASS TC-PB-40 rank 1 before 2: mismatch, bad company
+PASS TC-PB-41 prompt order: bad owner, bad company
+PASS TC-PB-42 prompt order: bad company, bad amount
+PASS TC-PB-43 rank 2 before 3: bad company, unknown account
+PASS TC-PB-44 rank 2 before 3: bad amount, disabled
+PASS TC-PB-45 rank 3 before 4: disabled, over limit
+PASS TC-PB-46 rank 4 before 5: over limit and balance
+PASS TC-PB-47 rank 5 before capacity
+PASS TC-PB-48 non-zero limit total
+PASS TC-PB-49 largest amount does not overflow the limit sum
+PASS TC-PB-50 most negative amount
+PASS TC-PB-51 admin largest amount
+PASS TC-PB-52 full history
+PASS TC-PB-53 account counter at its maximum
+PASS TC-PB-54 specification 4.3 command results
+PASS TC-PB-55 specification 4.3 final accounts
+PASS TC-PB-56 specification 4.3 history order
+56 passed, 0 failed
+8 passed, 0 failed
+tests/unit/test_session.c: 75/75 checks passed
+tests/unit/test_session_review.c: 30/30 checks passed
+PASS TC-CORE-01 SP fee is 5
+PASS TC-CORE-02 NP fee is 10
+PASS TC-CORE-03 balance -1 invalid
+PASS TC-CORE-04 balance 0 valid
+PASS TC-CORE-05 balance 9999999 valid
+PASS TC-CORE-06 balance 10000000 invalid
+PASS TC-CORE-07 500.05 minus 500.00 SP
+PASS TC-CORE-08 500.04 minus 500.00 SP
+PASS TC-CORE-09 300.00 minus 100.00 NP
+PASS TC-CORE-10 0.00 plus 0.05 SP
+PASS TC-CORE-11 0.00 plus 0.04 SP
+PASS TC-CORE-12 99000.00 plus 1000.04 SP
+PASS TC-CORE-13 99000.00 plus 1000.05 SP
+PASS TC-CORE-14 credit without fee to maximum
+PASS TC-CORE-15 credit without fee above maximum
+PASS TC-CORE-16 largest credit
+PASS TC-CORE-17 largest debit
+PASS TC-CORE-18 negative starting balance
+PASS TC-CORE-19 excessive starting balance
+PASS TC-CORE-20 find first account
+PASS TC-CORE-21 find last account
+PASS TC-CORE-22 unknown account
+PASS TC-CORE-23 active account
+PASS TC-CORE-24 disabled account
+PASS TC-CORE-25 existing account unlocked
+PASS TC-CORE-26 new account locked
+PASS TC-CORE-27 last free record accepted
+PASS TC-CORE-28 record above capacity rejected
+PASS TC-CORE-29 state unchanged after full append
+PASS TC-CORE-30 two-account commit
+PASS TC-CORE-31 one-account commit
+PASS TC-CORE-40 boundary balances committed
+PASS TC-CORE-32 full history rejects commit unchanged
+PASS TC-CORE-33 source counter limit rejects unchanged
+PASS TC-CORE-34 target counter limit rejects unchanged
+PASS TC-CORE-35 same account rejects unchanged
+PASS TC-CORE-36 source below minimum rejects unchanged
+PASS TC-CORE-37 source above maximum rejects unchanged
+PASS TC-CORE-38 target below minimum rejects unchanged
+PASS TC-CORE-39 target above maximum rejects unchanged
+40 passed, 0 failed
+PASS TC-TR-01 source pays amount and fee, target gets full amount
+PASS TC-TR-02 one complete history record
+PASS TC-TR-03 only the transfer total grows, without the fee
+PASS TC-TR-04 other accounts untouched
+PASS TC-TR-05 fee follows the source plan (NP to SP)
+PASS TC-TR-06 smallest amount 0.01
+PASS TC-TR-07 received money is available in the same session
+PASS TC-TR-08 1000.05 covers 1000.00 plus fee
+PASS TC-TR-09 1000.04 does not cover 1000.00 plus fee
+PASS TC-TR-10 NP 100.09 does not cover 100.00 plus fee
+PASS TC-TR-11 target reaches exactly 99999.99
+PASS TC-TR-12 target would reach 100000.00
+PASS TC-TR-13 total 999.99
+PASS TC-TR-14 total exactly 1000.00
+PASS TC-TR-15 total 1000.01
+PASS TC-TR-16 withdrawal limit is separate
+PASS TC-TR-17 single 1000.01
+PASS TC-TR-18 first of two own accounts
+PASS TC-TR-19 limit is shared by own accounts
+PASS TC-TR-20 rejection does not use up the shared limit
+PASS TC-TR-21 transfer between own accounts
+PASS TC-TR-22 own-account transfers count toward the limit
+PASS TC-TR-23 admin exempt from limit, SP fee charged
+PASS TC-TR-24 admin pays NP fee, still exempt
+PASS TC-TR-25 owner must match the source, not the target
+PASS TC-TR-26 admin still bound by balance
+PASS TC-TR-27 malformed source
+PASS TC-TR-28 malformed target
+PASS TC-TR-29 zero amount
+PASS TC-TR-30 negative amount
+PASS TC-TR-31 admin empty owner
+PASS TC-TR-32 unknown source
+PASS TC-TR-33 unknown target
+PASS TC-TR-34 disabled source
+PASS TC-TR-35 disabled target
+PASS TC-TR-36 same account
+PASS TC-TR-37 another customer's source
+PASS TC-TR-38 source created in this session
+PASS TC-TR-39 target created in this session
+PASS TC-TR-40 rank 1 before 2: mismatch, bad target
+PASS TC-TR-41 rank 1 before 3: mismatch, same account
+PASS TC-TR-42 prompt order: bad owner, bad target
+PASS TC-TR-43 prompt order: bad target, bad amount
+PASS TC-TR-44 rank 2 before 3: bad amount, unknown target
+PASS TC-TR-45 disabled source, unknown target
+PASS TC-TR-46 disabled before same account
+PASS TC-TR-47 rank 3 before 4: same account, over limit
+PASS TC-TR-48 rank 3 before 4: disabled target, over limit
+PASS TC-TR-49 rank 4 before 5: over limit and balance
+PASS TC-TR-50 same account before new-account lock
+PASS TC-TR-51 disabled target before new-account lock
+PASS TC-TR-52 source funds before target maximum
+PASS TC-TR-53 rank 5 before capacity
+PASS TC-TR-54 non-zero limit total
+PASS TC-TR-55 largest amount does not overflow the limit sum
+PASS TC-TR-56 most negative amount
+PASS TC-TR-57 admin largest amount
+PASS TC-TR-58 full history
+PASS TC-TR-59 source counter at its maximum
+PASS TC-TR-60 target counter at its maximum
+60 passed, 0 failed
+tests/unit/test_validation.c: 113/113 checks passed
+PASS TC-WD-01 specification example
+PASS TC-WD-02 one complete history record
+PASS TC-WD-03 only the withdrawal total grows, without the fee
+PASS TC-WD-04 other accounts untouched
+PASS TC-WD-05 NP fee: 300.00 - 100.00 - 0.10
+PASS TC-WD-06 smallest amount 0.01
+PASS TC-WD-07 500.05 covers 500.00 plus fee
+PASS TC-WD-08 500.04 does not cover 500.00 plus fee
+PASS TC-WD-09 NP 100.09 does not cover 100.00 plus fee
+PASS TC-WD-10 total 499.99
+PASS TC-WD-11 total exactly 500.00
+PASS TC-WD-12 total 500.01
+PASS TC-WD-13 single 500.01
+PASS TC-WD-14 200.00 accepted
+PASS TC-WD-15 then 300.01 rejected
+PASS TC-WD-16 rejection does not use up the limit
+PASS TC-WD-17 first of two own accounts
+PASS TC-WD-18 limit is shared by own accounts
+PASS TC-WD-19 second account up to the shared limit
+PASS TC-WD-20 admin exempt from limit, SP fee charged
+PASS TC-WD-21 admin exempt from cumulative limit
+PASS TC-WD-22 admin pays NP fee
+PASS TC-WD-23 admin owner mismatch
+PASS TC-WD-24 owner comparison is case-sensitive
+PASS TC-WD-25 admin still bound by balance
+PASS TC-WD-26 account 00000
+PASS TC-WD-27 account 12X45
+PASS TC-WD-28 empty account
+PASS TC-WD-29 zero amount
+PASS TC-WD-30 negative amount
+PASS TC-WD-31 admin empty owner
+PASS TC-WD-32 unknown account
+PASS TC-WD-33 another customer's account
+PASS TC-WD-34 own disabled account
+PASS TC-WD-35 admin disabled account
+PASS TC-WD-36 account created in this session
+PASS TC-WD-37 rank 1 before 2: mismatch, bad amount
+PASS TC-WD-38 prompt order: bad account, bad owner
+PASS TC-WD-39 prompt order: bad owner, bad amount
+PASS TC-WD-40 rank 1 before 3: mismatch, disabled
+PASS TC-WD-41 rank 1 before 2: other's account, bad amount
+PASS TC-WD-42 rank 2 before 3: bad amount, unknown account
+PASS TC-WD-43 rank 2 before 3: bad amount, disabled
+PASS TC-WD-44 rank 3 before 4: unknown account, over limit
+PASS TC-WD-45 rank 3 before 4: disabled, over limit
+PASS TC-WD-46 rank 4 before 5: over limit and balance
+PASS TC-WD-47 rank 5 before capacity
+PASS TC-WD-48 non-zero limit total
+PASS TC-WD-49 largest amount does not overflow the limit sum
+PASS TC-WD-50 most negative amount
+PASS TC-WD-51 admin largest amount
+PASS TC-WD-52 admin largest possible withdrawal
+PASS TC-WD-53 one kurus above the largest possible
+PASS TC-WD-54 full history
+PASS TC-WD-55 account counter at its maximum
+55 passed, 0 failed
+python3 -m unittest discover -s tests/system -v
+test_admin_deposit_prompts_and_messages (test_deposit_cli.DepositCliTestCase.test_admin_deposit_prompts_and_messages) ... ok
+test_deposit_auth_priority_and_huge_amount (test_deposit_cli.DepositCliTestCase.test_deposit_auth_priority_and_huge_amount) ... ok
+test_deposit_locked_new_account (test_deposit_cli.DepositCliTestCase.test_deposit_locked_new_account) ... ok
+test_eof_during_deposit_discards_changes (test_deposit_cli.DepositCliTestCase.test_eof_during_deposit_discards_changes) ... ok
+test_ex06d_zero_amount_rejected (test_deposit_cli.DepositCliTestCase.test_ex06d_zero_amount_rejected) ... ok
+test_ex06i_balance_overflow_rejected (test_deposit_cli.DepositCliTestCase.test_ex06i_balance_overflow_rejected) ... ok
+test_ex08_crlf_input (test_deposit_cli.DepositCliTestCase.test_ex08_crlf_input) ... ok
+test_ex08_successful_deposit (test_deposit_cli.DepositCliTestCase.test_ex08_successful_deposit) ... ok
+test_exit_before_login (test_deposit_cli.DepositCliTestCase.test_exit_before_login) ... ok
+test_invalid_selection_before_login (test_deposit_cli.DepositCliTestCase.test_invalid_selection_before_login) ... ok
+test_np_fee_lower_boundary (test_deposit_cli.DepositCliTestCase.test_np_fee_lower_boundary) ... ok
+test_sp_lower_boundary (test_deposit_cli.DepositCliTestCase.test_sp_lower_boundary) ... ok
+test_sp_upper_boundary (test_deposit_cli.DepositCliTestCase.test_sp_upper_boundary) ... ok
+test_admin_menu_numeric_five_routes_to_create (test_menu_navigation.MenuTestCase.test_admin_menu_numeric_five_routes_to_create) ... ok
+test_banner_and_pre_login_menu_shown_first (test_menu_navigation.MenuTestCase.test_banner_and_pre_login_menu_shown_first) ... ok
+test_name_input_still_works_at_post_login_menu (test_menu_navigation.MenuTestCase.test_name_input_still_works_at_post_login_menu) ... ok
+test_post_login_eof_at_select_aborts (test_menu_navigation.MenuTestCase.test_post_login_eof_at_select_aborts) ... ok
+test_post_login_eof_leaves_files_untouched (test_menu_navigation.MenuTestCase.test_post_login_eof_leaves_files_untouched) ... ok
+test_pre_login_eof_exits_cleanly (test_menu_navigation.MenuTestCase.test_pre_login_eof_exits_cleanly) ... ok
+test_pre_login_exit_is_clean (test_menu_navigation.MenuTestCase.test_pre_login_exit_is_clean) ... ok
+test_pre_login_invalid_selection_repeats_menu (test_menu_navigation.MenuTestCase.test_pre_login_invalid_selection_repeats_menu) ... ok
+test_pre_login_numeric_one_starts_login (test_menu_navigation.MenuTestCase.test_pre_login_numeric_one_starts_login) ... ok
+test_standard_menu_admin_only_name_is_unauthorized (test_menu_navigation.MenuTestCase.test_standard_menu_admin_only_name_is_unauthorized) ... ok
+test_standard_menu_admin_only_number_is_invalid_command (test_menu_navigation.MenuTestCase.test_standard_menu_admin_only_number_is_invalid_command) ... ok
+test_standard_menu_numeric_one_routes_to_withdrawal (test_menu_navigation.MenuTestCase.test_standard_menu_numeric_one_routes_to_withdrawal) ... ok
+test_sm_07 (test_monetary_commands.LimitAndBalanceTests.test_sm_07)
+TC-SM-07 withdrawal total 499.99, 500.00, then 500.01 ... ok
+test_sm_08 (test_monetary_commands.LimitAndBalanceTests.test_sm_08)
+TC-SM-08 transfer total 999.99, 1000.00, then 1000.01 ... ok
+test_sm_09 (test_monetary_commands.LimitAndBalanceTests.test_sm_09)
+TC-SM-09 bill limit of 2000.00 is separate for each company ... ok
+test_sm_10 (test_monetary_commands.LimitAndBalanceTests.test_sm_10)
+TC-SM-10 two accounts of one owner share the withdrawal limit ... ok
+test_sm_11 (test_monetary_commands.LimitAndBalanceTests.test_sm_11)
+TC-SM-11 500.05 is just enough to withdraw 500.00, 500.04 is not ... ok
+test_sm_12 (test_monetary_commands.LimitAndBalanceTests.test_sm_12)
+TC-SM-12 target may reach 99999.99 but not 100000.00 ... ok
+test_sm_13 (test_monetary_commands.RejectionTests.test_sm_13)
+TC-SM-13 malformed input ... ok
+test_sm_14 (test_monetary_commands.RejectionTests.test_sm_14)
+TC-SM-14 account does not exist, is disabled, foreign or identical ... ok
+test_sm_15 (test_monetary_commands.RejectionTests.test_sm_15)
+TC-SM-15 amounts too large for the program are rejected safely ... ok
+test_sm_16 (test_monetary_commands.RejectionTests.test_sm_16)
+TC-SM-16 error priority of docs/error-priority.md (EX-07) ... ok
+test_sm_17 (test_monetary_commands.RejectionTests.test_sm_17)
+TC-SM-17 no monetary command before login, by number or by name ... ok
+test_sm_18 (test_monetary_commands.RejectionTests.test_sm_18)
+TC-SM-18 an account created in this session is locked ... ok
+test_sm_01 (test_monetary_commands.SessionTests.test_sm_01)
+TC-SM-01 specification 4.3 session: full console, both files, status ... ok
+test_sm_02 (test_monetary_commands.SessionTests.test_sm_02)
+TC-SM-02 the same session with CRLF input ... ok
+test_sm_03 (test_monetary_commands.SessionTests.test_sm_03)
+TC-SM-03 specification 8.1 example TC-W02: 200.00 then 300.01 ... ok
+test_sm_04 (test_monetary_commands.SessionTests.test_sm_04)
+TC-SM-04 next session reloads balances, resets limits and history ... ok
+test_sm_05 (test_monetary_commands.SessionTests.test_sm_05)
+TC-SM-05 admin session: owner prompts, limit exemption, plan fees ... ok
+test_sm_06 (test_monetary_commands.SessionTests.test_sm_06)
+TC-SM-06 input ends at the menu or a prompt: status 1, files byte-identical ... ok
+
+----------------------------------------------------------------------
+Ran 43 tests in 0.680s
+
+OK
