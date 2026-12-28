@@ -6,8 +6,8 @@
 | | |
 |---|---|
 | Course | Software Quality Assurance, final project (Banking System) |
-| Team | Emir Güçlü (Person 1), Mert **TODO surname** (Person 2), Emin **TODO surname** (Person 3) |
-| Student numbers | **TODO** |
+| Team | Emir Güçlü (Person 1), Mert Can Şiran (Person 2), Emin **TODO surname** (Person 3) |
+| Student numbers | Emir Güçlü 439176, Mert Can Şiran 439180, Emin **TODO** |
 | Submission | 29 December 2026 |
 | Measured version | Commit `c2ce129` of `main` |
 

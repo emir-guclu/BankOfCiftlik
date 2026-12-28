@@ -156,9 +156,12 @@ Full specification: [docs/console-rules.md](docs/console-rules.md) and [docs/err
 
 [1] Login
 [0] Exit
-Select: 1
-Enter role (standard/admin): standard
-Enter owner name: Ahmet
+Select:
+1
+Enter role (standard/admin):
+standard
+Enter owner name:
+Ahmet
 OK: Logged in as standard user Ahmet.
 --- Ahmet's Menu ---
 [1] Withdrawal
@@ -166,9 +169,12 @@ OK: Logged in as standard user Ahmet.
 [3] Pay Bill
 [4] Deposit
 [0] Logout
-Select: 1
-Enter account number: 00001
-Enter amount: 50.00
+Select:
+1
+Enter account number:
+00001
+Enter amount:
+50.00
 OK: Withdrew 50.00 TL from account 00001. Fee: 0.05 TL. Balance: 1449.95 TL.
 --- Ahmet's Menu ---
 [1] Withdrawal
@@ -176,7 +182,8 @@ OK: Withdrew 50.00 TL from account 00001. Fee: 0.05 TL. Balance: 1449.95 TL.
 [3] Pay Bill
 [4] Deposit
 [0] Logout
-Select: 0
+Select:
+0
 OK: Logged out. Files saved.
 ```
 

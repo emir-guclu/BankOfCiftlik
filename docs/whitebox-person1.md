@@ -253,3 +253,20 @@ Her satır bir önceki yollara göre en az bir yeni kenar veya karar dalı ekler
 - `parse_amount` için toplam `34` temel bloğun tamamı (**`34/34` — %100**) ziyaret edilmektedir.
 - Toplam `17` bağımsız yoldan **`13` tanesi yürütülebilir**, **`4` tanesi (`P4`, `P14`, `P15`, `P16`) yapısal olarak yürütülemez**.
 - Yürütülebilir `13` yolun tamamı (**`13/13` — %100**) `tests/unit/test_validation.c` testleriyle doğrudan kapsanmaktadır (`P1`, `P2`, `P3`, `P5`, `P6`, `P7`, `P8`, `P9`, `P10`, `P11`, `P12`, `P13`, `P17`).
+
+---
+
+## 5. Test Seçimi, Bitiş Ölçütü ve Boşluklar
+
+**Testler nasıl seçildi.** `test_validation.c` ve `test_file_io.c` testleri önce şartnameden (`GR-01`, `GR-02`, `FS-01`) eşdeğer bölümler ve sınır değerlerle yazıldı. Ardından kod incelenerek eksik kalan durumlar arandı:
+
+- **Döngü:** Her döngü için 0, 1, 2 ve çok yineleme yaptıran girdiler belirlendi. `read_accounts` için dört fixture (`accounts_empty`, `accounts_one`, `accounts_two`, `accounts_many`), `parse_amount` için farklı basamak sayıları kullanıldı.
+- **Temel blok ve yol:** Mevcut testler CFG üzerindeki yollarla eşleştirildi. Yürütülebilir olduğu hâlde testi olmayan dört yol (`P2`, `P6`, `P12`, `P17`) için `test_parse_amount_cfg_extra_paths` eklendi (`d6b1d67`).
+
+| Teknik | Bitiş ölçütü | Ulaşılan | Boşluk |
+| --- | --- | --- | --- |
+| Döngü | Her döngü, mümkün olduğu yerde 0, 1, 2 ve çok kez yinelenir | `read_accounts`: 0, 1, 2, 6. Lira döngüsü: 1, 2, 6, 20. Kuruş döngüsü: 0, 1, 2 ve üçüncü basamakta çıkış | Lira döngüsünde 0 yineleme yürütülemez; kuruş döngüsü ikiden fazla basamağı kabul etmez |
+| Temel blok | Her blok en az bir testte ziyaret edilir | `34/34` | Yok |
+| Yol | Yürütülebilir her bağımsız yol bir teste bağlanır, yürütülemeyenler açıklanır | `13/13` | `P4`, `P14`, `P15`, `P16` yürütülemez |
+
+Yol kapsamı, seçilen 17 bağımsız yolu kapsar; döngüler nedeniyle olası bütün yolları kapsamaz.
