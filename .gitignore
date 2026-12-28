@@ -1,7 +1,6 @@
 proje4.pdf
 proje5.pdf
 
-# Build artifacts
 build/
 *.o
 *.obj
@@ -9,19 +8,16 @@ build/
 *.out
 bank
 
-# Coverage and temporary test outputs
 *.gcno
 *.gcda
 *.gcov
 tests/tmp/
 *.tmp
 
-# Python
 __pycache__/
 *.pyc
 .pytest_cache/
 
-# IDE and OS
 .vscode/
 .DS_Store
 Thumbs.db

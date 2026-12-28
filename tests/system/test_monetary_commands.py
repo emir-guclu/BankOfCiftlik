@@ -1,14 +1,3 @@
-"""System tests of withdrawal, transfer and paybill (FR-02 to FR-04).
-
-Run from the repository root:  python -m unittest discover -s tests/system -v
-
-The program is compiled from src/ before the tests, so an old build is never
-tested. Set BANK_EXE to test an existing program instead. Every test runs in
-its own temporary directory with fresh CSV files.
-
-Expected results come from the project specification, docs/console-rules.md and
-the menu design in docs/ui-redesign-plan.md, never from program output.
-"""
 import os
 import shutil
 import subprocess
@@ -23,13 +12,11 @@ ACCOUNTS_HEADER = "account_id,owner,status,balance,plan,transaction_count\n"
 HISTORY_HEADER = "command,account_id,target_id,owner,amount,company\n"
 OLD_HISTORY = HISTORY_HEADER + "deposit,00002,,,1.00,\n"
 
-# Specification section 4.1
 ACCOUNTS = (ACCOUNTS_HEADER
             + "00001,Ahmet,A,1500.00,SP,0\n"
             + "00002,Mehmet,A,300.00,NP,0\n"
             + "00003,Ayse,D,50.00,SP,0\n")
 
-# Menu selections, docs/ui-redesign-plan.md section 5
 LOGIN = "1"
 WITHDRAWAL = "1"
 TRANSFER = "2"
@@ -40,7 +27,6 @@ LOGOUT = "0"
 AHMET = [LOGIN, "standard", "Ahmet"]
 ADMIN = [LOGIN, "admin"]
 
-# Menus, docs/ui-redesign-plan.md sections 2.1, 2.3 and 2.4
 BANNER = ["=== Bank of Ciftlik ===", ""]
 LOGIN_MENU = ["[1] Login", "[0] Exit", "Select:"]
 AHMET_MENU = [
@@ -131,7 +117,6 @@ class MonetaryTestCase(unittest.TestCase):
         return data.decode("utf-8").replace("\r\n", "\n")
 
     def run_bank(self, lines, newline="\n"):
-        """Returns (exit status, console lines). Input ends after the lines."""
         text = "".join(line + newline for line in lines)
         result = subprocess.run([program], input=text.encode("utf-8"),
                                 capture_output=True, cwd=self.directory, timeout=20)
@@ -145,8 +130,6 @@ class MonetaryTestCase(unittest.TestCase):
         self.assertEqual(self.read("transactions.csv"), history)
 
     def results(self, lines):
-        """Runs a whole session and returns only its OK and ERROR lines,
-        without the login and logout confirmations."""
         status, output = self.run_bank(lines + [LOGOUT])
         messages = [line for line in output if line.startswith(("OK: ", "ERROR "))]
         self.assertEqual(status, 0)
@@ -154,7 +137,6 @@ class MonetaryTestCase(unittest.TestCase):
         return messages[1:-1]
 
     def assert_rejected(self, login, request, message, accounts=ACCOUNTS):
-        """The request gives exactly one error and leaves no trace in the files."""
         with self.subTest(request=[value[:20] for value in request]):
             self.reset(accounts)
             self.assertEqual(self.results(login + request), [message])

@@ -125,8 +125,6 @@ COMMAND_NUMBER = {
 
 
 def to_selection(cmd):
-    """Sends the menu number for a real command, the literal text otherwise
-    (BAD_COMMANDS entries stay literal to keep testing name-based input)."""
     return COMMAND_NUMBER.get(cmd, cmd)
 
 

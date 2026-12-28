@@ -1,11 +1,3 @@
-"""System tests of the numbered console menu added by docs/ui-redesign-plan.md.
-
-Run from the repository root:  python -m unittest discover -s tests/system -v
-
-The program is compiled from src/ before the tests, so an old build is never
-tested. Set BANK_EXE to test an existing program instead. Every test runs in
-its own temporary directory with fresh CSV files.
-"""
 import os
 import shutil
 import subprocess

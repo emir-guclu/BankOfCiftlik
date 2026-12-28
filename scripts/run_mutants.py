@@ -1,24 +1,3 @@
-"""Runs the whole test suite against every mutant and reports the score.
-
-    python scripts/run_mutants.py [--initial-tests COMMIT] [--report FILE] [--cc gcc]
-
-Mutants are listed in mutants/mutants.csv; mutants/README.md explains how to add
-one. Everything is built and run in a temporary copy outside the repository, so
-the original sources and the Git branches are only read.
-
-1. The original program must pass every unit and system test.
-2. Each patch is applied to a fresh copy of the same original sources.
-3. The same tests run on each mutant. One failing test kills it.
-
-With --initial-tests the run is made twice on the same sources and mutants: with
-the tests/ folder of that commit (initial suite) and with the present one
-(improved suite). Without it, only the present suite runs.
-
-Score = 100 * K / (M - E): K killed, M valid, E justified equivalent mutants.
-A row without a change is PENDING and never counted.
-Exit status: 0 after a complete run, also when mutants survive. 1 when the
-original program fails, the list is wrong or a mutant is invalid.
-"""
 import argparse
 import csv
 import os
@@ -40,8 +19,6 @@ COLUMNS = ["id", "author", "type", "change", "equivalent_because"]
 TYPES = ["value", "decision", "statement"]
 REQUIRED_MUTANTS = 9
 REQUIRED_AUTHORS = 3
-# No -Werror: a removed statement may leave an unused variable behind, and a
-# warning does not make a mutant invalid.
 FLAGS = ["-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Iinclude"]
 UNIT_TIMEOUT = 20
 SYSTEM_TIMEOUT = 60
@@ -50,7 +27,6 @@ Failure = namedtuple("Failure", "test detail")
 Verdict = namedtuple("Verdict", "name failures note")
 Suite = namedtuple("Suite", "name description verdicts")
 Result = namedtuple("Result", "status output")
-# Limits compilers and tests to half of the processors.
 slots = threading.Semaphore(max(2, (os.cpu_count() or 2) // 2))
 
 
@@ -67,7 +43,6 @@ def kill_tree(process):
 
 
 def run(arguments, cwd, timeout=120, text=None, extra=None):
-    """Returns the status, or None after a timeout, and the joined output."""
     environment = dict(os.environ, LC_ALL="C", PYTHONDONTWRITEBYTECODE="1",
                        **(extra or {}))
     with slots:
@@ -84,8 +59,6 @@ def run(arguments, cwd, timeout=120, text=None, extra=None):
             status = None
     return Result(status, data.decode("utf-8", "replace").replace("\r\n", "\n"))
 
-
-# ---------- Mutant list ----------
 
 def read_patch(name):
     path = ROOT / "mutants" / (name + ".patch")
@@ -143,7 +116,6 @@ def read_mutants():
 
 
 def changed_statement(patch):
-    """The removed and added source lines, for example `a < b` -> `a <= b`."""
     body = patch[patch.index("@@ "):]
     old, new = (" ".join(" ".join(re.findall(pattern, body, re.M)).split())
                 for pattern in (r"^-(.*)$", r"^\+(.*)$"))
@@ -151,18 +123,14 @@ def changed_statement(patch):
         else "added `%s`" % new
 
 
-# ---------- Building and testing one program ----------
-
 def take_snapshot(target):
-    """Copies the original sources once; every program of the run starts here."""
     for folder in ("src", "include"):
         shutil.copytree(ROOT / folder, target / folder)
-        for path in (target / folder).iterdir():    # LF, so that patches apply
+        for path in (target / folder).iterdir():
             path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n"))
 
 
 def take_tests(target, commit):
-    """Copies tests/ from the working tree, or from a commit if one is given."""
     if commit is None:
         shutil.copytree(ROOT / "tests", target / "tests",
                         ignore=shutil.ignore_patterns("tmp", "__pycache__"))
@@ -183,10 +151,6 @@ def make_tree(target, snapshot, tests):
 
 
 def build(cc, tree, pool, changed=None, original=None):
-    """Compiles the program and the unit tests; returns the compiler errors.
-
-    A change in one .c file affects one object file only, so the others are
-    taken from the original build. A changed header rebuilds everything."""
     sources = sorted((tree / "src").glob("*.c"))
     tests = sorted((tree / "tests/unit").glob("test_*.c"))
 
@@ -220,7 +184,6 @@ def one_line(text, limit=230):
 
 
 def run_unit(tree, name):
-    """Runs a unit test program in its own directory with fresh fixtures."""
     directory = tree / "run" / name
     shutil.copytree(tree / "tests/fixtures", directory / "tests/fixtures")
     (directory / "tests/tmp").mkdir()
@@ -239,8 +202,6 @@ def run_unit(tree, name):
 
 
 def difference(block):
-    """The first difference that unittest shows for a failed test, in the order
-    of the assertion's arguments (actual value first in this project)."""
     found = re.search(r"^First differing element \d+:\n(.*)\n(.*)$", block, re.M)
     if found is None:
         found = re.search(r"^- (.*)\n(?:\?.*\n)?\+ (.*)$", block, re.M)
@@ -251,7 +212,6 @@ def difference(block):
 
 
 def run_system(tree):
-    """Runs all system tests against the program that is already built."""
     temporary = str(tree / "temp")
     result = run([sys.executable, "-m", "unittest", "discover", "-s", "tests/system", "-v"],
                  tree, SYSTEM_TIMEOUT,
@@ -304,7 +264,6 @@ def run_mutant(cc, mutant, work, snapshot, tests, original, pool):
 
 
 def run_suite(cc, name, commit, mutants, work, snapshot, pool):
-    """Checks the original program, then runs one test suite on all mutants."""
     folder = work / name
     folder.mkdir()
     tests = folder / "suite"
@@ -327,10 +286,7 @@ def run_suite(cc, name, commit, mutants, work, snapshot, pool):
     return Suite(name, description, verdicts)
 
 
-# ---------- Report ----------
-
 def count_results(verdicts):
-    """Returns the summary rows for one suite."""
     count = {name: sum(verdict.name == name for verdict in verdicts)
              for name in ("KILLED", "SURVIVED", "EQUIVALENT", "INVALID", "PENDING")}
     valid = len(verdicts) - count["INVALID"] - count["PENDING"]
@@ -373,7 +329,6 @@ def cell(text):
 
 
 def shown_failure(failures):
-    """Prefers a system test, because it shows what the user would see."""
     system = [failure for failure in failures if re.match(r"TC-SM-|test_\w+$", failure.test)]
     lines = [failure for failure in system if " instead of " in failure.detail]
     return (lines or system or failures)[0]
@@ -427,7 +382,7 @@ def make_report(cc, mutants, suites, status, command):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Runs the whole test suite against every mutant and reports the score.")
     parser.add_argument("--cc", default="gcc", help="C compiler (default: gcc)")
     parser.add_argument("--initial-tests", metavar="COMMIT",
                         help="also run the tests/ folder of this commit as the initial suite")
@@ -437,7 +392,7 @@ def main():
     options = parser.parse_args()
     if shutil.which(options.cc) is None:
         raise Problem("compiler %s not found" % options.cc)
-    if os.name == "nt":      # crashing mutants must not open a dialog
+    if os.name == "nt":
         import ctypes
         ctypes.windll.kernel32.SetErrorMode(0x8003)
 

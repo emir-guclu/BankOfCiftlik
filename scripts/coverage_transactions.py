@@ -1,16 +1,3 @@
-"""Condition and data flow coverage of src/transactions.c.
-
-Run from any directory:  python scripts/coverage_transactions.py [--cc gcc]
-
-1. Builds the unmodified module with gcov and runs its four unit test suites.
-2. Copies the module to build/, adds probes to the copy, and runs the same
-   suites again. A probe event belongs to the test ID printed right after it.
-3. Writes docs/transactions-coverage-results.md.
-
-Exit status: 0 when every test passes and every obligation is met, else 1.
-The production source is only read. Temporary files stay in
-build/coverage-transactions/, which Git ignores.
-"""
 import argparse
 import os
 import re
@@ -29,7 +16,6 @@ REPORT = "docs/transactions-coverage-results.md"
 FLAGS = ["-std=c11", "-Wall", "-Wextra", "-Wpedantic", "-Werror", "-O0", "-Iinclude"]
 SHOWN_IDS = 4
 
-# id, function, exact source text, atomic conditions in evaluation order
 DECISIONS = [
     ("CD-1", "is_balance_in_range",
      "balance >= BALANCE_MIN_KURUS && balance <= BALANCE_MAX_KURUS",
@@ -50,7 +36,6 @@ DECISIONS = [
 
 DATA_FLOW_FUNCTION = "transaction_transfer"
 ERROR_DEFINITIONS = 7
-# The statements of the function that compute with amount, in order.
 AMOUNT_C_USES = [
     "amount = cap_amount(amount);",
     "error = session_check_transfer_limit(&state->session, amount);",
@@ -135,11 +120,10 @@ def function_span(text, name):
 
 
 def instrument_data_flow(source):
-    """Adds probes without adding lines. Returns the text and the obligations."""
     start, end = function_span(source, DATA_FLOW_FUNCTION)
     body = source[start:end]
-    edits = []          # (offset in body, removed length, inserted text)
-    required = []       # (variable, definition line, use line, kind)
+    edits = []
+    required = []
 
     def line(offset):
         return line_of(source, start + offset)
@@ -160,7 +144,6 @@ def instrument_data_flow(source):
                      ("error", definition, test, "P-false"),
                      ("error", definition, leave, "C")]
 
-    # amount: parameter, one predicate, and one redefinition
     if len(re.findall(r"\bamount\b(?! = )", body.replace("record.amount", ""))) \
             != 2 + len(AMOUNT_C_USES):
         stop("uses of amount in %s changed; update this script" % DATA_FLOW_FUNCTION)
@@ -205,7 +188,6 @@ def compile_object(cc, source, name, extra=()):
 
 
 def run_suites(cc, module, kind, extra=()):
-    """Returns the console output of each suite linked with the given object."""
     outputs = OrderedDict()
     support = ["%s/%s.o" % (BUILD, Path(path).stem) for path in SUPPORT]
     for suite in SUITES:
@@ -226,8 +208,8 @@ def verdicts(output):
 
 
 def collect(outputs):
-    conditions = OrderedDict()   # (decision, values, outcome) -> test IDs
-    pairs = OrderedDict()        # (variable, definition, use, kind) -> test IDs
+    conditions = OrderedDict()
+    pairs = OrderedDict()
     for output in outputs.values():
         events = []
         for text in output.splitlines():
@@ -292,7 +274,6 @@ def condition_section(source, conditions):
 
 
 def criteria_section(required, pairs):
-    """Evaluates the five criteria of specification section 6.2."""
     definitions = OrderedDict()
     for pair in required:
         definitions.setdefault(pair[:2], []).append(pair)
@@ -328,7 +309,7 @@ def gcov_counts(text):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description="Condition and data flow coverage of src/transactions.c.")
     parser.add_argument("--cc", default="gcc", help="C compiler (default: gcc)")
     options = parser.parse_args()
     cc = options.cc
@@ -344,7 +325,6 @@ def main():
     build.mkdir(parents=True)
     source = (ROOT / SOURCE).read_text(encoding="utf-8")
 
-    # 1. unmodified module with gcov
     for path in SUPPORT:
         compile_object(cc, path, Path(path).stem)
     module = compile_object(cc, SOURCE, "transactions", ["--coverage"])
@@ -355,7 +335,6 @@ def main():
     if code_lines == 0 or branches == 0:
         stop("could not read the gcov listing")
 
-    # 2. probed copy
     probed, required = instrument_data_flow(source)
     probed = instrument_conditions(probed)
     (build / "transactions_probed.c").write_text(
@@ -367,7 +346,6 @@ def main():
     conditions, pairs = collect(outputs)
     same = all(verdicts(baseline[suite]) == verdicts(outputs[suite]) for suite in SUITES)
 
-    # 3. report
     results = OrderedDict((suite, verdicts(baseline[suite])) for suite in SUITES)
     failed = sum(row[0] == "FAIL" for rows in results.values() for row in rows)
     executed = sum(len(rows) for rows in results.values())
