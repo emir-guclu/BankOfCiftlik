@@ -154,3 +154,15 @@ false is reachable by constructing the matching input.
   `test_create_deleted_ids_not_matched`, `test_delete_capacity_exceeded`,
   plus two `parse_initial_balance` cases and two session limit cases) to
   close gaps the first measurement found.
+
+## CFG check, path selection criteria, and stopping criterion
+
+- **CFG check (`account_create`):** Verified against the current `account_create` guard order (`D1`–`D7` sequential guards with early `return` on error and fall-through to `B8`), `V(G) = 8`, and all 8 independent paths (`P1`–`P8`) remain feasible and mapped to existing unit tests.
+- **Test selection criteria for path analysis:**
+  1. **Basis-path coverage:** Select at least one test per independent path in the CFG (`P1`–`P8`).
+  2. **Boundary & equivalence partitioning:** Cover valid/invalid equivalence classes and boundary values (e.g., `BALANCE_MAX_KURUS`, `MAX_ACCOUNTS`, deleted-ID reuse vs. non-match).
+  3. **Feasibility & non-redundancy:** Prefer feasible paths tied to distinct error/outcome codes; defer duplicate system-level tests (`delete`, `disable`, `changeplan`) unless scope and RTM counts are updated together.
+- **Stopping (exit) criterion:** Stop adding path-driven tests when:
+  - 100% of feasible independent paths (`8/8` for `account_create`) are exercised by passing tests,
+  - All decision outcomes in scope are covered (excluding structurally infeasible/dead lines documented above), and
+  - No new defects or unmapped requirements remain in `docs/rtm.md` for Person 2 scope.
