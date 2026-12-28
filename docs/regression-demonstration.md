@@ -1,7 +1,7 @@
 # Regression demonstration: withdrawal limit 750.00
 
 Specification section 7.3 asks for one controlled requirement change in a separate
-version. This branch, `regression/withdrawal-limit-750`, is that version. It is never
+version. The branch `regression/withdrawal-limit-750` is that version. It is never
 merged: `main` keeps the specified limit of 500.00 TL and is what we submit.
 
 | Item | Value |
@@ -64,8 +64,8 @@ were updated as well:
 | TC-WD-20, 21, TC-SM-05 | An administrator's 500.01 no longer exceeds the limit | 750.01 |
 | TC-WD-44, 45, last case of TC-SM-16 | The request no longer breaks two rules, so the priority is not tested | Amounts above 750.00 |
 
-`docs/console-rules.md` has the new constant, message and examples EX-01, EX-02 and
-EX-07d.
+On the branch, `docs/console-rules.md` has the new constant, message and examples
+EX-01, EX-02 and EX-07d.
 
 ## Unrelated behavior
 

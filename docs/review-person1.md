@@ -11,16 +11,19 @@
 
 ## Result
 
-Two defects, both reproduced with the compiled program. TC-RV-02 and TC-RV-05 fail
-until they are fixed; the other six new tests pass. The reviewed code has not been
-changed.
+Two defects, both reproduced with the compiled program. In the reviewed version,
+TC-RV-02 and TC-RV-05 failed and the other six new tests passed.
+
+**Update 2026-12-28:** the author fixed RV-1, RV-2 and RV-4 in commit `3c49c8d`. All
+eight tests pass since then. RV-3 and RV-5 are still open. The descriptions below refer
+to the reviewed version.
 
 | ID | Severity | Finding | Requirement | Test | Status |
 |---|---|---|---|---|---|
-| RV-1 | High | A deposit can make `accounts.csv` unreadable | GR-06, FS-01 | TC-RV-02 | Open |
-| RV-2 | Medium | A failed save can leave the two files inconsistent | FR-10, console rules 7.4 | TC-RV-05 | Open |
+| RV-1 | High | A deposit can make `accounts.csv` unreadable | GR-06, FS-01 | TC-RV-02 | Fixed (`3c49c8d`) |
+| RV-2 | Medium | A failed save can leave the two files inconsistent | FR-10, console rules 7.4 | TC-RV-05 | Fixed (`3c49c8d`) |
 | RV-3 | Medium | The fuzz test does not notice wrongly accepted or rejected requests | Specification 5.3 | See below | Open |
-| RV-4 | Low | The Windows build command in the README does not link | Specification 8.2 | See below | Open |
+| RV-4 | Low | The Windows build command in the README does not link | Specification 8.2 | See below | Fixed (`3c49c8d`) |
 | RV-5 | Low | `deposit.c` has its own copies of `find_account` and the fee rule | Maintainability | - | Open |
 
 ## Defects
@@ -85,18 +88,20 @@ corrupt. This agrees with FS-01, but is good to know before the demonstration.
 
 Found while checking RV-1, in `src/account.c`:
 
-- `disable` and `changeplan` have the same count overflow as RV-1.
+- `disable` and `changeplan` have the same count overflow as RV-1. **Still open on
+  2026-12-28.**
 - `create` and `disable` do not check whether the history is full. After 2048 accepted
   changes in one session, one more of them was confirmed, and then the program crashed
   before saving, so the whole session was lost. `delete` and `changeplan` use the same
   unchecked function.
   Person 1 had already reported the missing check as R2-01 in
-  `docs/review-person2.md`; the crash was confirmed here.
+  `docs/review-person2.md`; the crash was confirmed here. **Fixed in `6ea60da`.**
 
 ## Proposed fix for RV-1 and RV-2
 
 Tried only in a separate copy: all 15 unit test programs and 30 system tests pass, and
-both scenarios above give the expected result. The author decides whether to use it.
+both scenarios above give the expected result. The author adopted it with small changes
+in `3c49c8d`.
 
 ```diff
 diff --git a/src/deposit.c b/src/deposit.c

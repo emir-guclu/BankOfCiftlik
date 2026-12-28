@@ -84,19 +84,19 @@ their first line.
 
 | Variable | Def | P-Use | C-Use |
 |---|---|---|---|
-| `error` | 265 authorization | 266 | 267 |
-| `error` | 269 source and owner format | 270 | 271 |
-| `error` | 280 account checks | 281 | 282 |
-| `error` | 285 session limit | 286 | 287 |
-| `error` | 290 source balance | 293 | 294 |
-| `error` | 296 target balance | 298 | 299 |
-| `error` | 307 commit | 309 | 310 |
-| `amount` | 256 parameter | 276 | 284 |
-| `amount` | 284 capped amount | none | 285, 290, 296, 305, 312 |
+| `error` | 257 authorization | 258 | 259 |
+| `error` | 261 source and owner format | 262 | 263 |
+| `error` | 272 account checks | 273 | 274 |
+| `error` | 277 session limit | 278 | 279 |
+| `error` | 281 source balance | 284 | 285 |
+| `error` | 287 target balance | 289 | 290 |
+| `error` | 298 commit | 300 | 301 |
+| `amount` | 248 parameter | 268 | 276 |
+| `amount` | 276 capped amount | none | 277, 281, 287, 296, 303 |
 
 The function has no loop, so every path runs forward only. Each `error`
 definition is checked at once and replaced by the next one, so it reaches only its
-own `if` and `return`. The parameter value of `amount` ends at line 284, where
+own `if` and `return`. The parameter value of `amount` ends at line 276, where
 `cap_amount` defines it again.
 
 **Achieved: 29 of 29 definition-use pairs.**
@@ -109,7 +109,7 @@ own `if` and `return`. The parameter value of `amount` ends at line 284, where
 | All P-Uses / Some C-Uses | 9/9 |
 | All P-Uses | 9/9 |
 
-The definition of `amount` at line 284 has no P-Use. It satisfies All P-Uses
+The definition of `amount` at line 276 has no P-Use. It satisfies All P-Uses
 trivially, and All P-Uses / Some C-Uses through its C-Uses. There are no
 infeasible pairs and no feasible pair is untested.
 
@@ -120,8 +120,8 @@ infeasible pairs and no feasible pair is untested.
 - `gcov` counts lines and compiler branches. A compound decision produces a branch
   pair for each condition, so its branch figure is not decision coverage.
 - Only the transaction module is measured here. Statement and decision coverage of
-  all banking logic is a separate team task.
-- Console commands are not included. They are not connected yet because
-  `parse_amount` is missing.
+  all banking logic is in [coverage.md](coverage.md).
+- The console handlers in `src/main.c` are not included. They are measured in
+  [coverage.md](coverage.md).
 - No defect in `src/transactions.c` was found by this analysis, and the production
   code was not changed.
