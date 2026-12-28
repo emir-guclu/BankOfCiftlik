@@ -1,7 +1,5 @@
 # Bank of Ciftlik: final report
 
-> **DRAFT.** The task board snapshots in section 4 are still missing (TODO).
-
 | | |
 |---|---|
 | Course | Software Quality Assurance, final project (Banking System) |
@@ -73,8 +71,8 @@ in [console-rules.md](console-rules.md). The planning of the numbered menu is in
 
 **Task board.** We used a Kanban board to track our tasks. The board was created on
 December 28. Tasks completed before that date were added from the commits in our Git history,
-and the remaining work was tracked on the board. **TODO:** add at least two dated snapshots of
-the board to `docs/` and name the files here.
+and the remaining work was tracked on the board. A snapshot of the
+board from December 28 is in [task-board.png](task-board.png).
 
 **Version control.** The code is in a Git repository with feature and fix commits of all three
 members.
