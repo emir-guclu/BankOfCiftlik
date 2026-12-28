@@ -1,0 +1,58 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+Enter owner name:
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+Enter owner name:
+ERROR [ERR_LOGIN_FAILED]: Login failed. Check the role and owner name.
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+Enter owner name:
+OK: Logged in as standard user Ahmet.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+ERROR [ERR_ALREADY_LOGGED_IN]: A session is already active.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+ERROR [ERR_INVALID_COMMAND]: Unknown or malformed command.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+ERROR [ERR_INVALID_COMMAND]: Unknown or malformed command.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+OK: Logged out. Files saved.
+exit status 0

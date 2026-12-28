@@ -1,0 +1,59 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+Enter owner name:
+OK: Logged in as standard user Ahmet.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+Enter account number:
+Enter amount:
+OK: Withdrew 200.00 TL from account 00001. Fee: 0.05 TL. Balance: 1299.95 TL.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+Enter account number:
+Enter amount:
+ERROR [ERR_WITHDRAWAL_LIMIT]: Session withdrawal limit of 500.00 TL would be exceeded.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+Enter source account number:
+Enter target account number:
+Enter amount:
+OK: Transferred 100.00 TL from account 00001 to account 00002. Fee: 0.05 TL. Balance: 1199.90 TL.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+Enter account number:
+Enter company code (EC/CQ/FI):
+Enter amount:
+OK: Paid 50.00 TL to EC from account 00001. Fee: 0.05 TL. Balance: 1149.85 TL.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+OK: Logged out. Files saved.
+exit status 0

@@ -1,0 +1,2 @@
+ERROR [ERR_FILE_CORRUPT]: Accounts file contains an unreadable record.
+exit status 2

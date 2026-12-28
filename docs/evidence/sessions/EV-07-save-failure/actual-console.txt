@@ -1,0 +1,27 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+Enter owner name:
+OK: Logged in as standard user Ahmet.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+Enter account number:
+Enter amount:
+OK: Deposited 100.00 TL to account 00001. Fee: 0.05 TL. Balance: 1599.95 TL.
+--- Ahmet's Menu ---
+[1] Withdrawal
+[2] Transfer
+[3] Pay Bill
+[4] Deposit
+[0] Logout
+Select:
+ERROR [ERR_FILE_WRITE]: Session files could not be saved.
+exit status 2

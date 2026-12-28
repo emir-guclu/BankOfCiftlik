@@ -1,0 +1,5 @@
+Seed: 20261226
+Generator: Python random.Random
+Scenarios: 150
+Requests: 507 (accepted: 44, rejected: 463)
+Failures: 0

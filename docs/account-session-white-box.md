@@ -1,14 +1,15 @@
 # White box analysis of the account and session modules
 
-Statement coverage and decision coverage (specification section 6.1) of
-`src/account.c` and `src/session.c`, plus a control flow graph, basic block
-and path analysis of `account_create` (the team's second analysed
-function; the first, `parse_amount`, is in
-[whitebox-person1.md](whitebox-person1.md)). Condition coverage and data
-flow coverage of the transaction module are in
-[transactions-white-box.md](transactions-white-box.md) (Person 3's
-technique). Loop coverage (zero/one/two/many iterations) is Person 1's
-technique and is not repeated here.
+Statement and decision coverage (specification section 6.1) of `src/account.c` and
+`src/session.c`, and a control flow graph with the basic blocks and paths of
+`account_create`. This is the second function analysed by the team. The first,
+`parse_amount`, is in [whitebox-person1.md](whitebox-person1.md). Condition and data flow
+coverage are in [transactions-white-box.md](transactions-white-box.md), and the measurement
+of all files is in [coverage.md](coverage.md).
+
+Line numbers and results refer to commit `c2ce129`. An earlier version of this document
+described `parse_initial_balance` and `accumulate_capped`. Both functions were removed in
+`6ea60da` after review finding R2-03.
 
 ## How to reproduce
 
@@ -16,141 +17,140 @@ From the repository root, with a C11 `gcc` that includes `gcov`:
 
 ```bash
 mkdir -p build/cov
-gcc -std=c11 -Wall -Wextra --coverage -Iinclude -c src/account.c -o build/cov/account.o
-gcc -std=c11 -Wall -Wextra --coverage -Iinclude -c src/session.c -o build/cov/session.o
-gcc -std=c11 -Wall -Wextra --coverage -Iinclude -c src/file_io.c -o build/cov/file_io.o
-gcc -std=c11 -Wall -Wextra --coverage -Iinclude -c src/validation.c -o build/cov/validation.o
-
-for t in test_session test_account test_limits test_account_create \
-         test_account_delete test_account_disable test_account_changeplan; do
-  gcc -std=c11 -Wall -Wextra --coverage -Iinclude tests/unit/$t.c \
-      build/cov/account.o build/cov/session.o build/cov/file_io.o \
-      build/cov/validation.o -o build/cov/$t
-  ./build/cov/$t
+for m in account deposit file_io session transactions validation; do
+  gcc -std=c11 --coverage -Iinclude -c src/$m.c -o build/cov/$m.o
 done
-
-gcov -o build/cov src/account.c
-gcov -o build/cov src/session.c
+for t in tests/unit/test_*.c; do
+  gcc -std=c11 --coverage -Iinclude "$t" build/cov/*.o -o build/cov-test && ./build/cov-test
+done
+gcov -b -o build/cov src/account.c src/session.c
 ```
 
-All test binaries are linked against the same four compiled object files, so
-their coverage counters accumulate into the same `.gcda` files. Temporary
-files go under `build/`, which Git ignores.
+All test programs use the same object files, so their counts are added up. Git ignores
+`build/` and the files that gcov writes.
 
 ## Statement coverage
 
 | File | Executable lines | Executed | Percentage |
 |---|---|---|---|
-| `src/session.c` | 127 | 127 | 100.00% |
-| `src/account.c` | 151 | 150 | 99.34% |
-
-**Gap.** `src/account.c:34`, the `return false;` for a zero-length input
-inside `accumulate_capped`, never runs. `accumulate_capped` has exactly two
-call sites (lines 62 and 71). The caller, `parse_initial_balance`, rejects an
-empty integer part at line 59 (`int_len == 0`) and an empty or oversized
-fraction at line 68 (`frac_len < 1 || frac_len > 2`) before either call, so
-`length == 0` can never hold when `accumulate_capped` runs. This is
-infeasible given the current call sites, not an untested case; it would only
-become reachable if a future caller stopped pre-checking the length.
+| `src/session.c` | 111 | 111 | 100% |
+| `src/account.c` | 114 | 114 | 100% |
 
 ## Decision coverage
 
-**Completion criterion.** Every decision (`if`, `else if`, the one ternary)
-takes both outcomes at least once.
+**Completion criterion.** Every decision takes both outcomes at least once.
 
-Every guard in both files has the form `if (condition) { return error; }`
-followed immediately by the next check or statement, with no other way to
-reach that next line. So for every such guard, the statement coverage above
-already proves both outcomes: the `return` line's count proves the true
-outcome, and the following line's nonzero count proves the false outcome.
-This holds for all guards in `account_create`, `account_delete`,
-`account_disable`, `account_change_plan`, `session_login`, `session_logout`
-and `session_check_command`.
-
-Three places need a separate argument because they are not simple
-guard-and-fall-through:
-
-| Decision | Function | True outcome | False outcome |
+| File | Decisions | Outcomes | Taken by unit tests |
 |---|---|---|---|
-| `command == CMD_LOGIN ? BANK_OK : ERR_NO_SESSION` | `session_check_command` | `CMD_LOGIN` with no session (`test_check_command_no_session`) | `CMD_LOGOUT`/`CMD_WITHDRAWAL`/`CMD_UNKNOWN` with no session (same test) |
-| `if (digit < 0 \|\| digit > 9)` | `accumulate_capped` | a non-digit byte (`"10.5a"`, `test_parse_initial_balance`) | every digit of every accepted amount |
-| `if (*value < cap)` | `accumulate_capped` | every digit before the cap is reached | a digit after the cap is already reached: line 42 runs 82 times, the accumulation at line 43 only 75, so the skip (false outcome) ran 7 times, from `"99999999999999999999.00"` in `test_parse_initial_balance` |
+| `src/session.c` | 30 | 60 | 59 |
+| `src/account.c` | 30 | 60 | 60 |
 
-The company `if`/`else if` chains (`session.c:176-182`, `209-214`) and the
-`for` loops in `find_account`, `account_was_deleted` and
-`accumulate_capped` also take every branch: each loop both exits by
-exhausting its bound (count reaches the end with no match, e.g.
-`test_create_deleted_ids_not_matched`) and exits early on a match
-(`find_account`'s existing tests, `test_create_deleted_id_reused`). Iteration
-counts (zero/one/two/many) are not re-derived here; that is loop coverage,
-Person 1's technique.
-
-**Achieved: every decision outcome in scope, except the one infeasible
-statement above, which has no decision to cover since it is never reached.**
+**Gap.** `session.c` line 110, `if (error == BANK_OK)` in `session_logout`, never has the
+outcome false in the automated tests: no test makes the save fail during a logout. The
+recorded session EV-07 in [evidence/](evidence/README.md) does this. TC-RV-04 to TC-RV-06 test
+the failed save itself.
 
 ## Control flow graph, basic blocks and paths: `account_create`
 
-`account_create` (FR-06) has no loop and seven sequential guards, each a
-single condition with an unconditional `return` on true and fall-through on
-false. This gives eight basic blocks and exactly eight independent paths;
-McCabe's cyclomatic complexity is `7 decisions + 1 = 8`, matching the path
-count exactly because no guard's false branch rejoins before the next
-guard.
+`account_create` (FR-06) has eight decisions and no loop. Seven of them return an error when
+they are true. The decision on `overflow` only changes `balance` and then continues.
 
-```
- B0: entry, declare balance/account
-   |
- B1: if (!is_valid_account_id(id))        -- D1
-   |-- true --> return ERR_INVALID_ACCOUNT_ID         [P1]
-   | false
- B2: if (!is_valid_owner_name(owner))      -- D2
-   |-- true --> return ERR_INVALID_OWNER_NAME         [P2]
-   | false
- B3: if (!parse_initial_balance(...))      -- D3
-   |-- true --> return ERR_INVALID_AMOUNT              [P3]
-   | false
- B4: if (find_account(state, id) != NULL)  -- D4
-   |-- true --> return ERR_DUPLICATE_ACCOUNT           [P4]
-   | false
- B5: if (account_was_deleted(state, id))   -- D5
-   |-- true --> return ERR_DELETED_ID_REUSED           [P5]
-   | false
- B6: if (balance > BALANCE_MAX_KURUS)      -- D6
-   |-- true --> return ERR_BALANCE_OVERFLOW            [P6]
-   | false
- B7: if (account_count == MAX_ACCOUNTS)    -- D7
-   |-- true --> return ERR_CAPACITY_EXCEEDED           [P7]
-   | false
- B8: create the account, record the transaction, return BANK_OK   [P8]
+```mermaid
+flowchart TD
+    B1["B1 (57-61): D1 invalid account number?"]
+    B2["B2 (64): D2 invalid owner name?"]
+    B3["B3 (67): D3 invalid amount?"]
+    B4["B4 (70): D4 overflow?"]
+    B5["B5 (71): balance = maximum + 1"]
+    B6["B6 (73): D5 number exists?"]
+    B7["B7 (76): D6 number was deleted?"]
+    B8["B8 (79): D7 balance above maximum?"]
+    B9["B9 (82-83): D8 accounts or history full?"]
+    B10["B10 (87-97): create account and record, return BANK_OK"]
+    R1["R1 (62): ERR_INVALID_ACCOUNT_ID"]
+    R2["R2 (65): ERR_INVALID_OWNER_NAME"]
+    R3["R3 (68): ERR_INVALID_AMOUNT"]
+    R4["R4 (74): ERR_DUPLICATE_ACCOUNT"]
+    R5["R5 (77): ERR_DELETED_ID_REUSED"]
+    R6["R6 (80): ERR_BALANCE_OVERFLOW"]
+    R7["R7 (84): ERR_CAPACITY_EXCEEDED"]
+    EXIT(["EXIT"])
+
+    B1 -->|T| R1
+    B1 -->|F| B2
+    B2 -->|T| R2
+    B2 -->|F| B3
+    B3 -->|T| R3
+    B3 -->|F| B4
+    B4 -->|T| B5
+    B4 -->|F| B6
+    B5 --> B6
+    B6 -->|T| R4
+    B6 -->|F| B7
+    B7 -->|T| R5
+    B7 -->|F| B8
+    B8 -->|T| R6
+    B8 -->|F| B9
+    B9 -->|T| R7
+    B9 -->|F| B10
+    R1 --> EXIT
+    R2 --> EXIT
+    R3 --> EXIT
+    R4 --> EXIT
+    R5 --> EXIT
+    R6 --> EXIT
+    R7 --> EXIT
+    B10 --> EXIT
 ```
 
-| Path | Decisions taken | Test |
+- Nodes: 18 (B1 to B10, R1 to R7, EXIT). Edges: 25.
+- Cyclomatic complexity: `25 - 18 + 2 = 9`, which equals `8 decisions + 1`.
+
+D8 is a compound decision, `account_count == MAX_ACCOUNTS || transaction_count ==
+MAX_TRANSACTIONS`. The graph shows it as one node.
+
+### Basic blocks
+
+| Block | Visited by |
+|---|---|
+| B1, R1 | `test_create_invalid_account_id` |
+| B2, R2 | `test_create_invalid_owner_name` |
+| B3, R3 | `test_create_invalid_amount` |
+| B4, B6, R4 | `test_create_duplicate_account` |
+| B5 | `test_create_huge_amount_overflow` |
+| B7, R5 | `test_create_deleted_id_reused` |
+| B8, R6 | `test_create_balance_overflow` |
+| B9, R7 | `test_create_capacity_exceeded`, `test_create_transaction_capacity_exceeded` |
+| B10 | `test_create_success` |
+
+**Achieved: 17 of 17 blocks visited.**
+
+### Independent paths
+
+| Path | Decisions | Test |
 |---|---|---|
 | P1 | D1 true | `test_create_invalid_account_id` |
-| P2 | D1 false, D2 true | `test_create_invalid_owner_name` |
-| P3 | D1-D2 false, D3 true | `test_create_invalid_amount` |
-| P4 | D1-D3 false, D4 true | `test_create_duplicate_account` |
-| P5 | D1-D4 false, D5 true | `test_create_deleted_id_reused` |
-| P6 | D1-D5 false, D6 true | `test_create_balance_overflow` |
-| P7 | D1-D6 false, D7 true | `test_create_capacity_exceeded` |
-| P8 | D1-D7 false | `test_create_success`, `test_create_balance_boundary_accepted` |
+| P2 | D2 true | `test_create_invalid_owner_name` |
+| P3 | D3 true | `test_create_invalid_amount` |
+| P4 | D4 false, D5 true | `test_create_duplicate_account` |
+| P5 | D4 to D5 false, D6 true | `test_create_deleted_id_reused` |
+| P6 | D4 to D6 false, D7 true | `test_create_balance_overflow` |
+| P7 | D4 to D7 false, D8 true | `test_create_capacity_exceeded` |
+| P8 | All false | `test_create_success`, `test_create_balance_boundary_accepted` |
+| P9 | D4 true, D5 and D6 false, D7 true | `test_create_huge_amount_overflow` |
 
-**Achieved: 8 of 8 independent paths, all feasible, all linked to a test.**
-No path is infeasible: the guards check independent facts (format, three
-different account-table lookups, a balance comparison, a capacity check),
-so every combination that reaches a later guard with all earlier guards
-false is reachable by constructing the matching input.
+Decisions that are not named are false when they are reached.
+
+**Achieved: 9 of 9 independent paths.** All nine are feasible. One combination outside this
+set is infeasible: D4 true with D7 false, because D4 sets the balance above the maximum. D4
+true with D5 or D6 true is feasible and not tested, for example a huge amount for a number
+that already exists.
 
 ## Limits of this evidence
 
-- Coverage shows that code ran, not that it is correct; correctness rests on
-  the expected values worked out from the specification.
-- `gcov` counts lines, not decisions; the guard-and-return argument above is
-  what turns the line counts into decision coverage for this file's style.
-- Only `account.c` and `session.c` are measured here. `validation.c` and
-  `transactions.c` are covered by their own authors.
-- No defect was found by this analysis, and the production code was not
-  changed; three small unit tests were added (`test_create_capacity_exceeded`,
-  `test_create_deleted_ids_not_matched`, `test_delete_capacity_exceeded`,
-  plus two `parse_initial_balance` cases and two session limit cases) to
-  close gaps the first measurement found.
+- Coverage shows that code ran, not that it is correct. Correctness rests on the expected
+  values, which come from the specification.
+- The unit tests of rejected account commands check the returned error. That the accounts stay
+  unchanged is checked by the fuzz test and session EV-02, not by these unit tests.
+- Defect R2-01, the missing check for a full history, was found by the code review and not by
+  coverage. See [defects.md](defects.md).

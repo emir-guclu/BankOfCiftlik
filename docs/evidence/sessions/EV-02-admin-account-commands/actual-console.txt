@@ -1,0 +1,150 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+OK: Logged in as administrator.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+Enter initial balance:
+OK: Created account 00010 for Zeynep Kaya. Plan: SP. Balance: 100.00 TL.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+Enter initial balance:
+ERROR [ERR_DUPLICATE_ACCOUNT]: Account number already exists.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_NEW_ACCOUNT_LOCKED]: Account was created in this session and is locked until the next session.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+OK: Changed account 00001 to plan NP.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_ALREADY_NP]: Account is already on plan NP.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+OK: Disabled account 00002.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_ACCOUNT_DISABLED]: Account is disabled.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_ACCOUNT_DISABLED]: Account is disabled.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+OK: Deleted account 00003.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+Enter initial balance:
+ERROR [ERR_DELETED_ID_REUSED]: Account number was deleted in this session and cannot be reused.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_OWNER_MISMATCH]: Owner name does not match the account.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+ERROR [ERR_ACCOUNT_NOT_FOUND]: Account not found.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+Enter account number:
+Enter owner name:
+Enter initial balance:
+ERROR [ERR_INVALID_OWNER_NAME]: Invalid owner name. Use 1-20 characters, not all spaces, without commas or double quotes.
+--- Admin Menu ---
+[1] Withdrawal    [5] Create Account
+[2] Transfer      [6] Delete Account
+[3] Pay Bill      [7] Disable Account
+[4] Deposit       [8] Change Plan
+[0] Logout
+Select:
+OK: Logged out. Files saved.
+exit status 0

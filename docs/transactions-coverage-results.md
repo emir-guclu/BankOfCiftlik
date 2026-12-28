@@ -19,23 +19,23 @@ The analysis is explained in [transactions-white-box.md](transactions-white-box.
 
 | Item | Value |
 |---|---|
-| Source commit (HEAD) | `91a9106bb8df4250ab2fe97257c76b4048bdb52eccbd58e7fb51061da89d09e8` |
+| Source commit (HEAD) | `c2ce129b026f985826d4268a51e2e594afafa3d4bd3fa211f68af0dce6a97020` |
 | `src`, `include`, `tests/unit` equal to that commit | Yes |
-| Compiler | `gcc (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r8) 13.2.0` |
+| Compiler | `gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0` |
 
 Git blob hashes of the measured files (`git hash-object <file>`):
 
 | File | Blob |
 |---|---|
-| `src/transactions.c` | `8202fb183cacd1c287e23554928e8b270bd594fa1f44c71828e4e8cbf7537ae2` |
-| `src/account.c` | `35841223ac82af2a7a40c6fb0c13b50db4b75efa4a3239049782743a9cbdd0fc` |
-| `src/file_io.c` | `95318fe4d8d1b9564fa758c1bb7718f0c8668cdbff1391b01129e8831b8104dd` |
-| `src/session.c` | `35e72eb870ebab2f9b7c0bd78bedb6039846dd0e76fff54b5d973382da308178` |
-| `src/validation.c` | `bf9d0fd4abc5fc91dc0569b0c1155a4a65306555f94120231989e77f9510892c` |
+| `src/transactions.c` | `27c1ada44a05b37510aeb9184bba1fcd4fd39b9275065f26c7743c4827efad9e` |
+| `src/account.c` | `27e5bc7133fe113b46ea3df2279040e88317dc183b1706fb8399d823fc03a598` |
+| `src/file_io.c` | `1f6969306238e7e3edcc119a5610f3066acb24cadb12f21731288150b0f1138b` |
+| `src/session.c` | `039746c3491bc2d3a4d33a77779c42ee150f7c2a68987d815a525325784120b0` |
+| `src/validation.c` | `1021f95d4466cb3321456b942f4fe88f00019a52de21ea09b6d08c5d011def13` |
 | `tests/unit/test_transaction_core.c` | `b730210e38e302ec8e0cd2f3527520bb6f1677d61240579ce114ef4b87cc4dc9` |
-| `tests/unit/test_withdrawal.c` | `3c3ab13705f1a07707b79c761b8d04bba7d663271acdc617d9afe4a87a3e65a9` |
-| `tests/unit/test_transfer.c` | `35b68ebf88ae051ab511b1eadd8e9a88c7e769e1380c61cdee80491aa445e1b8` |
-| `tests/unit/test_paybill.c` | `ff5bffda943e341972146bedc4bf26629eff16cd64a3f466119201020704c2f1` |
+| `tests/unit/test_withdrawal.c` | `f1ef60b43ee7441dd5b7ed1027542e5e11da40e137f8a116ff82c5a6513d4d81` |
+| `tests/unit/test_transfer.c` | `36376463669f884362b894952f7af92530f9894165a45af9452bfd23c90a7335` |
+| `tests/unit/test_paybill.c` | `00aa06186f8836e04104679c428f5f493dd70c0e1172f920c78dbcd01ad43f52` |
 
 ## Condition coverage
 
@@ -75,7 +75,7 @@ Git blob hashes of the measured files (`git hash-object <file>`):
 | A | TC-CORE-30, TC-CORE-40, TC-CORE-32, TC-TR-01 (+17) | TC-CORE-31, TC-WD-01, TC-WD-05, TC-WD-06 (+33) | never | Met |
 | B | TC-CORE-34, TC-TR-60 | TC-CORE-30, TC-CORE-40, TC-CORE-32, TC-TR-01 (+15) | TC-CORE-31, TC-WD-01, TC-WD-05, TC-WD-06 (+33) | Met |
 
-### CD-3 `check_initiator_format`, line 122
+### CD-3 `check_initiator_format`, line 121
 
 `session_is_admin(&state->session) && !is_valid_owner_name(owner)`
 
@@ -93,7 +93,7 @@ Git blob hashes of the measured files (`git hash-object <file>`):
 | A | TC-WD-20, TC-WD-21, TC-WD-22, TC-WD-23 (+34) | TC-WD-01, TC-WD-05, TC-WD-06, TC-WD-07 (+111) | never | Met |
 | B | TC-WD-31, TC-WD-39, TC-TR-31, TC-TR-42 (+2) | TC-WD-20, TC-WD-21, TC-WD-22, TC-WD-23 (+28) | TC-WD-01, TC-WD-05, TC-WD-06, TC-WD-07 (+111) | Met |
 
-### CD-4 `check_transfer_accounts`, line 233
+### CD-4 `check_transfer_accounts`, line 225
 
 `source == NULL || target == NULL`
 
@@ -111,7 +111,7 @@ Git blob hashes of the measured files (`git hash-object <file>`):
 | A | TC-TR-32 | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+39) | never | Met |
 | B | TC-TR-33, TC-TR-45 | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+37) | TC-TR-32 | Met |
 
-### CD-5 `is_known_company`, line 318
+### CD-5 `is_known_company`, line 309
 
 `company == COMPANY_EC || company == COMPANY_CQ || company == COMPANY_FI`
 
@@ -139,49 +139,49 @@ when the use ran, so the path between them is definition-clear.
 
 | Variable | Definition line | Use line | Use | Tests |
 |---|---|---|---|---|
-| `error` | 265 | 266 | P-Use, true | TC-TR-25, TC-TR-37, TC-TR-40, TC-TR-41 |
-| `error` | 265 | 266 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+49) |
-| `error` | 265 | 267 | C-Use | TC-TR-25, TC-TR-37, TC-TR-40, TC-TR-41 |
-| `error` | 269 | 270 | P-Use, true | TC-TR-27, TC-TR-31, TC-TR-42 |
-| `error` | 269 | 270 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+46) |
-| `error` | 269 | 271 | C-Use | TC-TR-27, TC-TR-31, TC-TR-42 |
-| `error` | 280 | 281 | P-Use, true | TC-TR-32, TC-TR-33, TC-TR-34, TC-TR-35 (+9) |
-| `error` | 280 | 281 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
-| `error` | 280 | 282 | C-Use | TC-TR-32, TC-TR-33, TC-TR-34, TC-TR-35 (+9) |
-| `error` | 285 | 286 | P-Use, true | TC-TR-15, TC-TR-17, TC-TR-19, TC-TR-22 (+2) |
-| `error` | 285 | 286 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+21) |
-| `error` | 285 | 287 | C-Use | TC-TR-15, TC-TR-17, TC-TR-19, TC-TR-22 (+2) |
-| `error` | 290 | 293 | P-Use, true | TC-TR-09, TC-TR-10, TC-TR-26, TC-TR-52 (+1) |
-| `error` | 290 | 293 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+16) |
-| `error` | 290 | 294 | C-Use | TC-TR-09, TC-TR-10, TC-TR-26, TC-TR-52 (+1) |
-| `error` | 296 | 298 | P-Use, true | TC-TR-12, TC-TR-53 |
-| `error` | 296 | 298 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+14) |
-| `error` | 296 | 299 | C-Use | TC-TR-12, TC-TR-53 |
-| `error` | 307 | 309 | P-Use, true | TC-TR-58, TC-TR-59, TC-TR-60 |
-| `error` | 307 | 309 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+11) |
-| `error` | 307 | 310 | C-Use | TC-TR-58, TC-TR-59, TC-TR-60 |
-| `amount` | 256 | 276 | P-Use, true | TC-TR-29, TC-TR-30, TC-TR-44, TC-TR-56 |
-| `amount` | 256 | 276 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+40) |
-| `amount` | 256 | 284 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
-| `amount` | 284 | 285 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
-| `amount` | 284 | 290 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+21) |
-| `amount` | 284 | 296 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+16) |
-| `amount` | 284 | 305 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+14) |
-| `amount` | 284 | 312 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+11) |
+| `error` | 257 | 258 | P-Use, true | TC-TR-25, TC-TR-37, TC-TR-40, TC-TR-41 |
+| `error` | 257 | 258 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+49) |
+| `error` | 257 | 259 | C-Use | TC-TR-25, TC-TR-37, TC-TR-40, TC-TR-41 |
+| `error` | 261 | 262 | P-Use, true | TC-TR-27, TC-TR-31, TC-TR-42 |
+| `error` | 261 | 262 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+46) |
+| `error` | 261 | 263 | C-Use | TC-TR-27, TC-TR-31, TC-TR-42 |
+| `error` | 272 | 273 | P-Use, true | TC-TR-32, TC-TR-33, TC-TR-34, TC-TR-35 (+9) |
+| `error` | 272 | 273 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
+| `error` | 272 | 274 | C-Use | TC-TR-32, TC-TR-33, TC-TR-34, TC-TR-35 (+9) |
+| `error` | 277 | 278 | P-Use, true | TC-TR-15, TC-TR-17, TC-TR-19, TC-TR-22 (+2) |
+| `error` | 277 | 278 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+21) |
+| `error` | 277 | 279 | C-Use | TC-TR-15, TC-TR-17, TC-TR-19, TC-TR-22 (+2) |
+| `error` | 281 | 284 | P-Use, true | TC-TR-09, TC-TR-10, TC-TR-26, TC-TR-52 (+1) |
+| `error` | 281 | 284 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+16) |
+| `error` | 281 | 285 | C-Use | TC-TR-09, TC-TR-10, TC-TR-26, TC-TR-52 (+1) |
+| `error` | 287 | 289 | P-Use, true | TC-TR-12, TC-TR-53 |
+| `error` | 287 | 289 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+14) |
+| `error` | 287 | 290 | C-Use | TC-TR-12, TC-TR-53 |
+| `error` | 298 | 300 | P-Use, true | TC-TR-58, TC-TR-59, TC-TR-60 |
+| `error` | 298 | 300 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+11) |
+| `error` | 298 | 301 | C-Use | TC-TR-58, TC-TR-59, TC-TR-60 |
+| `amount` | 248 | 268 | P-Use, true | TC-TR-29, TC-TR-30, TC-TR-44, TC-TR-56 |
+| `amount` | 248 | 268 | P-Use, false | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+40) |
+| `amount` | 248 | 276 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
+| `amount` | 276 | 277 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+27) |
+| `amount` | 276 | 281 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+21) |
+| `amount` | 276 | 287 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+16) |
+| `amount` | 276 | 296 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+14) |
+| `amount` | 276 | 303 | C-Use | TC-TR-01, TC-TR-05, TC-TR-06, TC-TR-07 (+11) |
 
 ### Criteria
 
 | Definition | All-Defs | All-Uses | All C-Uses / Some P-Uses | All P-Uses / Some C-Uses | All P-Uses |
 |---|---|---|---|---|---|
-| `error` at line 265 | Met | Met | Met | Met | Met |
-| `error` at line 269 | Met | Met | Met | Met | Met |
-| `error` at line 280 | Met | Met | Met | Met | Met |
-| `error` at line 285 | Met | Met | Met | Met | Met |
-| `error` at line 290 | Met | Met | Met | Met | Met |
-| `error` at line 296 | Met | Met | Met | Met | Met |
-| `error` at line 307 | Met | Met | Met | Met | Met |
-| `amount` at line 256 | Met | Met | Met | Met | Met |
-| `amount` at line 284 | Met | Met | Met | Met | Met (no P-Use) |
+| `error` at line 257 | Met | Met | Met | Met | Met |
+| `error` at line 261 | Met | Met | Met | Met | Met |
+| `error` at line 272 | Met | Met | Met | Met | Met |
+| `error` at line 277 | Met | Met | Met | Met | Met |
+| `error` at line 281 | Met | Met | Met | Met | Met |
+| `error` at line 287 | Met | Met | Met | Met | Met |
+| `error` at line 298 | Met | Met | Met | Met | Met |
+| `amount` at line 248 | Met | Met | Met | Met | Met |
+| `amount` at line 276 | Met | Met | Met | Met | Met (no P-Use) |
 | **Definitions satisfied** | 9/9 | 9/9 | 9/9 | 9/9 | 9/9 |
 
 ## Executed tests

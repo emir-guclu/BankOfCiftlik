@@ -40,9 +40,9 @@ Ayrıntılı gereksinim-test eşlemesi (ekip genelinde, 19/19 gereksinim test ed
 
 ### 3.1 Beyaz Kutu Analizi (`docs/account-session-white-box.md`)
 
-- **Deyim kapsamı:** `gcov` ile ölçüldü — `session.c` **127/127 (%100)**, `account.c` **150/151 (%99.34)**. Kalan tek satır (`accumulate_capped`'in eski `length == 0` dalı — not: bu fonksiyon kod gözden geçirme sonrası kaldırıldı, bulgu ölçüm anındaki koda aittir) çağıranların ön kontrolleri nedeniyle yapısal olarak yürütülemezdi.
+- **Deyim kapsamı:** `gcov` ile ölçüldü — `session.c` **111/111 (%100)**, `account.c` **114/114 (%100)** (güncel kod, `c2ce129`). İlk ölçümde açık kalan tek satır, kod gözden geçirmesinden sonra kaldırılan `accumulate_capped` fonksiyonundaydı.
 - **Karar kapsamı:** Her `if` bloğu tek koşullu ve koşulsuz `return` içerdiği için deyim kapsamı doğrudan karar kapsamını kanıtlıyor; ayrıca üç özel durum (ternary, döngü-içi `if`, doygunluk dalı) ayrı ayrı doğrulandı.
-- **`account_create` CFG analizi:** 7 ardışık karar, döngüsüz yapı; McCabe karmaşıklığı **`V(G) = 8`**, **8 bağımsız yolun tamamı** (`P1`-`P8`) yürütülebilir ve mevcut testlere bağlandı. İlk ölçümde bulunan 5 gerçek boşluk (silinen-ID döngüsü tükenmesi, büyük sayı doygunluğu, hatalı kesir hanesi, `delete`'te kapasite aşımı) kapatılarak testlere eklendi.
+- **`account_create` CFG analizi:** 8 karar, döngüsüz yapı; McCabe karmaşıklığı **`V(G) = 9`**, **9 bağımsız yolun tamamı** (`P1`-`P9`) yürütülebilir ve mevcut testlere bağlandı. İlk ölçümde bulunan 5 gerçek boşluk (silinen-ID döngüsü tükenmesi, büyük sayı doygunluğu, hatalı kesir hanesi, `delete`'te kapasite aşımı) kapatılarak testlere eklendi.
 
 ### 3.2 Mutasyon Testi (`mutants/person-2.md`)
 
@@ -71,7 +71,7 @@ Görev belgesindeki önerilen 3 mutasyon uygulandı ve `scripts/run_mutants.py` 
 | Kod gözden geçirme | `docs/review-person3.md` (Kişi 3'ü inceledim), `docs/review-person2-response.md` (Kişi 1'in bulgularına yanıt + düzeltmeler) |
 | Ekip içi düzeltmeler | `transactions.c`'deki tekrar eden `find_account` tanımının kaldırılması (link hatasına yol açıyordu); `session.c`/`file_io.c`'deki eksik satır sonlarının düzeltilmesi (`-Werror` build'ini kırıyordu) |
 
-Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic -Werror`) ve tüm Kişi 2 birim testleri tek seferde uyarı ve hata olmadan geçmiştir (`75 + 4 + 18 + 19 + 15 + 13 + 14 = 158` C birim kontrolü). `make test` çalıştırıldığında ekibin tamamı için `739` birim kontrolü ve `30` sistem testi geçmektedir.
+Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic -Werror`) ve tüm Kişi 2 birim testleri tek seferde uyarı ve hata olmadan geçmiştir (`75 + 4 + 18 + 19 + 15 + 13 + 14 = 158` C birim kontrolü). `make test` çalıştırıldığında ekibin tamamı için `755` birim kontrolü ve `43` sistem testi geçmektedir.
 
 ## 5. Açık Kalan Maddeler
 

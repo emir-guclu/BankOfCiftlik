@@ -50,7 +50,7 @@ Aynı özgün taban kod üzerinde (`10a9076`) tek değişiklikli 3 mutant oluşt
 
 | Mutant | Tür | Değişiklik | Yakalayan Testler | Sonuç |
 |---|---|---|---|---|
-| `P1-V1` | Değer | `OWNER_NAME_MAX_LEN`: `20 -> 21` | `test_validation.c:36` (1 kontrol) | Öldürüldü |
+| `P1-V1` | Değer | `OWNER_NAME_MAX_LEN`: `20 -> 21` | `test_validation.c:36`, `test_session_review.c:82` (2 kontrol) | Öldürüldü |
 | `P1-D1` | Karar | `is_valid_account_id`: `len != ACCOUNT_ID_LEN` -> `len < ACCOUNT_ID_LEN` | `test_validation.c:17, 19, 21` (3 kontrol, `"000009"` dahil) | Öldürüldü |
 | `P1-S1` | Deyim | `check_deposit_balance`: `*out_balance = balance + amount - fee;` satırı silindi | `test_deposit.c` + `test_deposit_cli.py` | Öldürüldü |
 
@@ -71,9 +71,9 @@ Aynı özgün taban kod üzerinde (`10a9076`) tek değişiklikli 3 mutant oluşt
 | Dokümantasyon | `README.md`, `docs/console-rules.md` (B-2 notu), `docs/rtm-person1.md`, `docs/report-person1.md` |
 | Girdi doğrulama (`GR-01`, `GR-02`) | `include/validation.h`, `src/validation.c`, `tests/unit/test_validation.c` (`113/113`) |
 | Dosya işlemleri (`FS-01`, `FS-03`) | `include/file_io.h`, `src/file_io.c`, `tests/fixtures/*.csv`, `tests/unit/test_file_io.c` (`132/132`) |
-| Para yatırma (`FR-05`, `GR-03`, `GR-05`, `GR-06`) | `include/deposit.h`, `src/deposit.c`, `src/main.c` (`handle_deposit`), `tests/unit/test_deposit.c` (`103/103`), `tests/system/test_deposit_cli.py` (`12/12`) |
+| Para yatırma (`FR-05`, `GR-03`, `GR-05`, `GR-06`) | `include/deposit.h`, `src/deposit.c`, `src/main.c` (`handle_deposit`), `tests/unit/test_deposit.c` (`103/103`), `tests/system/test_deposit_cli.py` (`13/13`) |
 | Fuzz testi | `tests/fuzz/fuzz_runner.py`, `docs/fuzz-report.md` |
 | Beyaz kutu ve mutasyon | `docs/whitebox-person1.md`, `mutants/P1-V1.patch`, `mutants/P1-D1.patch`, `mutants/P1-S1.patch`, `mutants/person-1.md` |
 | Kod gözden geçirme ve eşli çalışma | `docs/review-person2.md`, `tests/unit/test_session_review.c` (`30/30`), `docs/pairing-logs.md` |
 
-Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic`) ve tüm Kişi 1 birim/sistem testleri tek seferde uyarı ve hata olmadan geçmiştir (`113 + 132 + 103 + 30 = 378` C birim kontrolü ve `12` CLI sistem testi).
+Temiz derleme (`gcc -std=c11 -Wall -Wextra -Wpedantic`) ve tüm Kişi 1 birim/sistem testleri tek seferde uyarı ve hata olmadan geçmiştir (`113 + 132 + 103 + 30 = 378` C birim kontrolü ve `13` CLI sistem testi).

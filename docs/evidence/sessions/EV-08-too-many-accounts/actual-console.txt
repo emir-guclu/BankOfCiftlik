@@ -1,0 +1,8 @@
+=== Bank of Ciftlik ===
+
+[1] Login
+[0] Exit
+Select:
+Enter role (standard/admin):
+ERROR [ERR_CAPACITY_EXCEEDED]: Program capacity exceeded.
+exit status 2

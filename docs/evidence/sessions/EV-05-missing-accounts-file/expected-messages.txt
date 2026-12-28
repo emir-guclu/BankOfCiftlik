@@ -1,0 +1,2 @@
+ERROR [ERR_FILE_MISSING]: Accounts file is missing or cannot be opened.
+exit status 2
